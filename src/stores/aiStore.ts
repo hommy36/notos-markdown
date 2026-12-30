@@ -518,6 +518,18 @@ async function dispatchPromptToThread(
   const base = thread.messages.length;
   const now = Date.now();
 
+  // 清理同一线程残留的旧 turn 映射与定时器，防止上一轮迟到事件污染本轮消息顺序
+  for (const [oldTurnId, mappedThreadId] of Array.from(turnToThread.entries())) {
+    if (mappedThreadId === threadId) {
+      turnToThread.delete(oldTurnId);
+      const timer = turnCleanupTimers.get(oldTurnId);
+      if (timer) {
+        clearTimeout(timer);
+        turnCleanupTimers.delete(oldTurnId);
+      }
+    }
+  }
+
   useAiStore.setState((s) => ({
     threads: s.threads.map((t) =>
       t.id === threadId
@@ -998,6 +1010,8 @@ export const useAiStore = create<AiState>()((set, get) => ({
     const thread = state.threads.find((t) => t.id === threadId);
     if (!thread) return;
     const runtime = state.runtimes[threadId] ?? emptyRuntime();
+    // 忽略已经被新回合取代的旧回合迟到事件，防止错用新一轮的 historyBase 覆盖消息顺序
+    if (runtime.turnId && ev.turn_id !== runtime.turnId) return;
 
     switch (ev.kind) {
       case 'turn_started': {
@@ -1081,6 +1095,13 @@ export const useAiStore = create<AiState>()((set, get) => ({
       case 'turn_ended': {
         const failed = ev.outcome === 'failed';
         const follow = runtime.pendingFollowup;
+        patchThread(threadId, (t) => {
+          const last = t.messages[t.messages.length - 1];
+          if (!last || last.role !== 'assistant' || last.completed_at !== null) return t;
+          const messages = [...t.messages];
+          messages[messages.length - 1] = { ...last, completed_at: Date.now() };
+          return { ...t, messages, updatedAt: Date.now() };
+        });
         patchRuntime(threadId, (r) => ({
           ...r,
           turnId: r.turnId === ev.turn_id ? null : r.turnId,

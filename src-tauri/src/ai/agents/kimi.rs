@@ -715,9 +715,9 @@ fn read_response(s: &mut AcpSession, rx: &Receiver<AcpEvt>, want: i64, timeout: 
                         "session/request_permission" => handle_permission_request(s, &v),
                         "elicitation/create" => handle_elicitation_request(s, &v),
                         "session/update" => {
-                            if let Some(p) = v.get("params") {
-                                handle_update(s, p);
-                            }
+                            // `read_response` 仅在 `setup_session`（`session/prompt` 发出之前）调用；
+                            // 此时到达的 `session/update` 是 `session/load` 回放的历史消息，
+                            // 前端已保留历史前缀，必须忽略，否则会把上一轮回复追加到本轮新 user 消息后面。
                         }
                         _ => {
                             if let Some(id) = v.get("id") {
@@ -1272,5 +1272,72 @@ mod tests {
         assert_eq!(choose_option(&plan, "once").as_deref(), Some("plan_approve"));
         assert_eq!(choose_option(&plan, "revise").as_deref(), Some("plan_revise"));
         assert_eq!(choose_option(&plan, "reject").as_deref(), Some("plan_reject_and_exit"));
+    }
+
+    #[test]
+    fn read_response_ignores_session_load_history_replay() {
+        let user_msg = ChatMessage {
+            id: "local_new".into(),
+            role: Role::User,
+            created_at: 100,
+            completed_at: None,
+            parts: vec![Part::Text { text: "新提问".into() }],
+            agent: None,
+            model: None,
+            provider: None,
+            tokens: None,
+            cost: 0.0,
+            error: None,
+            finish: None,
+            attachments: Vec::new(),
+            changed_files: Vec::new(),
+        };
+        let mut s = AcpSession {
+            em: Emitter::for_test("kimi:test".into()),
+            st: KimiState {
+                messages: vec![user_msg],
+                tool_loc: HashMap::new(),
+                msg_seq: 0,
+                session_id: Some("sid-1".into()),
+                model: None,
+                cwd: String::new(),
+                title: String::new(),
+                is_new: false,
+                bound: true,
+                cur_msg: None,
+            },
+            sin: None,
+            next_id: 1,
+            pending_perms: Vec::new(),
+            perm_map: HashMap::new(),
+            pending_forms: Vec::new(),
+            form_map: HashMap::new(),
+        };
+        let (tx, rx) = std::sync::mpsc::channel::<AcpEvt>();
+        // 模拟 session/load 返回结果前推送历史回放的 agent_message_chunk
+        tx.send(AcpEvt::Line(json!({
+            "jsonrpc": "2.0",
+            "method": "session/update",
+            "params": {
+                "sessionId": "sid-1",
+                "update": {
+                    "sessionUpdate": "agent_message_chunk",
+                    "content": { "type": "text", "text": "上一轮的历史回复" }
+                }
+            }
+        })))
+        .unwrap();
+        tx.send(AcpEvt::Line(json!({
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": { "sessionId": "sid-1" }
+        })))
+        .unwrap();
+
+        let res = read_response(&mut s, &rx, 2, Some(Duration::from_secs(2))).unwrap();
+        assert_eq!(res.get("sessionId").and_then(|v| v.as_str()), Some("sid-1"));
+        assert_eq!(s.st.messages.len(), 1);
+        assert_eq!(s.st.messages[0].id, "local_new");
+        assert!(s.st.cur_msg.is_none());
     }
 }

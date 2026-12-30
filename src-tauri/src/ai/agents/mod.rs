@@ -92,6 +92,22 @@ pub(super) struct Emitter {
 }
 
 impl Emitter {
+    #[cfg(test)]
+    pub(super) fn for_test(key: String) -> Self {
+        let (events, _) = broadcast::channel(16);
+        Self {
+            inner: Arc::new(MgrInner {
+                events,
+                runs: Mutex::new(HashMap::new()),
+                by_key: Mutex::new(HashMap::new()),
+                responders: Mutex::new(HashMap::new()),
+            }),
+            run_id: "test-run".into(),
+            key,
+            cancelled: Arc::new(AtomicBool::new(false)),
+        }
+    }
+
     pub(super) fn emit(&self, ev: AgentEvent) {
         if self.cancelled.load(Ordering::SeqCst) {
             return;

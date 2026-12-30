@@ -271,6 +271,7 @@ pub(super) fn run_codex_turn(ctx: TurnCtx, req: &CliTurnRequest) {
             "clientInfo": { "name": "covibe-hub", "title": "Covibe Hub", "version": env!("CARGO_PKG_VERSION") },
             "capabilities": { "experimentalApi": true }
         }),
+        false,
     );
     if let Err(e) = init {
         if e != "__cancelled__" {
@@ -298,7 +299,7 @@ pub(super) fn run_codex_turn(ctx: TurnCtx, req: &CliTurnRequest) {
         if !st.model.is_empty() {
             params["model"] = json!(st.model);
         }
-        match rpc_call(&mut stdin, &line_rx, &mut st, &mut em, &cancelled, "thread/resume", params) {
+        match rpc_call(&mut stdin, &line_rx, &mut st, &mut em, &cancelled, "thread/resume", params, false) {
             Ok(v) => Ok(v),
             Err(e) if e != "__cancelled__" => {
                 // Resume failed (deleted / incompatible thread): fall back to a fresh thread.
@@ -307,7 +308,7 @@ pub(super) fn run_codex_turn(ctx: TurnCtx, req: &CliTurnRequest) {
                 if !st.model.is_empty() {
                     p["model"] = json!(st.model);
                 }
-                rpc_call(&mut stdin, &line_rx, &mut st, &mut em, &cancelled, "thread/start", p)
+                rpc_call(&mut stdin, &line_rx, &mut st, &mut em, &cancelled, "thread/start", p, false)
             }
             Err(e) => Err(e),
         }
@@ -316,7 +317,7 @@ pub(super) fn run_codex_turn(ctx: TurnCtx, req: &CliTurnRequest) {
         if !st.model.is_empty() {
             p["model"] = json!(st.model);
         }
-        rpc_call(&mut stdin, &line_rx, &mut st, &mut em, &cancelled, "thread/start", p)
+        rpc_call(&mut stdin, &line_rx, &mut st, &mut em, &cancelled, "thread/start", p, false)
     };
     let thread_res = match thread_result {
         Ok(v) => v,
@@ -386,7 +387,7 @@ pub(super) fn run_codex_turn(ctx: TurnCtx, req: &CliTurnRequest) {
             }
         });
     }
-    if let Err(e) = rpc_call(&mut stdin, &line_rx, &mut st, &mut em, &cancelled, "turn/start", turn_params) {
+    if let Err(e) = rpc_call(&mut stdin, &line_rx, &mut st, &mut em, &cancelled, "turn/start", turn_params, true) {
         if e == "__cancelled__" {
             em.emit(AgentEvent::TurnEnded { key: em.key.clone(), outcome: TurnOutcome::Interrupted, error: None });
         } else {
@@ -501,6 +502,7 @@ fn rpc_call(
     cancelled: &Arc<AtomicBool>,
     method: &str,
     params: Value,
+    allow_turn_events: bool,
 ) -> Result<Value, String> {
     st.seq += 1;
     let id = st.seq;
@@ -521,7 +523,7 @@ fn rpc_call(
                     }
                     return Ok(v.get("result").cloned().unwrap_or(Value::Null));
                 }
-                if v.get("method").is_some() {
+                if allow_turn_events && v.get("method").is_some() {
                     dispatch_message(v, stdin, st, em);
                 }
             }
