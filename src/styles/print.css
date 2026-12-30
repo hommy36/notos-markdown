@@ -1,0 +1,80 @@
+@media print {
+  .notos-titlebar,
+  .notos-sidebar,
+  .notos-pane-header,
+  .notos-reader-bar,
+  .notos-toc,
+  .notos-progress,
+  .notos-conflict-bar,
+  .notos-toasts,
+  .notos-modal-backdrop,
+  .notos-block-handle,
+  .notos-bubble,
+  .notos-slash,
+  .notos-code-block-toolbar,
+  .notos-mermaid-toolbar,
+  .notos-image-alt,
+  .notos-image-inline-edit,
+  .notos-frontmatter-header button,
+  .notos-raw-readonly,
+  .notos-code-source {
+    display: none !important;
+  }
+
+  html,
+  body,
+  #root,
+  .notos-app,
+  .notos-body,
+  .notos-panes,
+  .notos-split,
+  .notos-split-child,
+  .notos-pane,
+  .notos-pane-body,
+  .notos-editor,
+  .notos-source-wrap,
+  .notos-canvas {
+    display: block !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .notos-prose {
+    max-width: none !important;
+    color: #000000 !important;
+    font-size: 11.5pt;
+  }
+
+  .notos-prose h1,
+  .notos-prose h2,
+  .notos-prose h3,
+  .notos-prose h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .notos-prose pre,
+  .notos-prose table,
+  .notos-prose img,
+  .notos-prose blockquote,
+  .notos-prose [data-notos-node] {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .notos-prose a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    color: #555555;
+  }
+
+  @page {
+    margin: 18mm 16mm;
+  }
+}

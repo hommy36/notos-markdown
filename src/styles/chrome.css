@@ -1,0 +1,2208 @@
+/* ---------- Windows 11 窗口材质透出（Acrylic / Mica） ---------- */
+html[data-notos-mica="1"],
+html[data-notos-mica="1"] body,
+html[data-notos-mica="1"] .notos-app {
+  background: transparent;
+}
+
+html[data-notos-mica="1"] .notos-titlebar,
+html[data-notos-mica="1"] .notos-sidebar,
+html[data-notos-mica="1"] .notos-panes,
+html[data-notos-mica="1"] .notos-frame {
+  background: color-mix(in srgb, var(--notos-surface) 32%, transparent);
+}
+
+html[data-notos-effect="mica"] .notos-titlebar,
+html[data-notos-effect="mica"] .notos-sidebar,
+html[data-notos-effect="mica"] .notos-panes,
+html[data-notos-effect="mica"] .notos-frame {
+  background: color-mix(in srgb, var(--notos-surface) 18%, transparent);
+}
+
+/* Acrylic 会把桌面内容（可能是很亮或很暗的窗口）透出来：外框底色加深到 70%，
+   并把外框内的次要文字色向正文色靠拢，保证侧栏文字与标题栏图标始终可读 */
+html[data-notos-effect="acrylic"] .notos-titlebar,
+html[data-notos-effect="acrylic"] .notos-sidebar,
+html[data-notos-effect="acrylic"] .notos-panes,
+html[data-notos-effect="acrylic"] .notos-frame {
+  background: color-mix(in srgb, var(--notos-surface) 70%, transparent);
+}
+
+html[data-notos-effect="acrylic"] .notos-titlebar,
+html[data-notos-effect="acrylic"] .notos-sidebar,
+html[data-notos-effect="acrylic"] .notos-settings-nav {
+  --notos-text-muted: color-mix(in srgb, var(--notos-text) 72%, var(--notos-surface));
+}
+
+/* 亚克力下外框本身是半透明的：标签与分段滑块改用与背景亮度无关的半透明提亮 / 压暗，
+   不再是一块发白的实心色块 */
+html[data-notos-effect="acrylic"] .notos-seg {
+  background: var(--notos-recess);
+}
+
+html[data-notos-effect="acrylic"] .notos-tab.is-active,
+html[data-notos-effect="acrylic"] .notos-seg-thumb,
+html[data-notos-effect="acrylic"] .notos-settings-nav-item.is-active {
+  background: var(--notos-chip);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--notos-border) 55%, transparent);
+}
+
+.notos-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.notos-toasts {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notos-toast {
+  max-width: 360px;
+  padding: 9px 14px;
+  border-radius: var(--notos-radius);
+  background: var(--notos-canvas);
+  border: 1px solid var(--notos-border);
+  box-shadow: var(--notos-shadow);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.notos-toast.is-success {
+  border-color: var(--notos-callout-tip);
+}
+
+.notos-toast.is-error {
+  border-color: var(--notos-danger);
+  color: var(--notos-danger);
+}
+
+/* ---------- 阅读模式外壳 ---------- */
+.notos-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: transparent;
+  z-index: 20;
+}
+
+.notos-progress-bar {
+  height: 100%;
+  background: var(--notos-accent);
+  transition: width 80ms linear;
+}
+
+.notos-reader-bar {
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+  border-radius: var(--notos-radius);
+  background: color-mix(in srgb, var(--notos-canvas) 88%, transparent);
+  border: 1px solid var(--notos-border);
+}
+
+.notos-reader-stats {
+  font-size: 12px;
+  color: var(--notos-text-muted);
+}
+
+.notos-reader-tools {
+  display: flex;
+  gap: 2px;
+}
+
+.notos-toc {
+  position: absolute;
+  top: 56px;
+  right: 16px;
+  z-index: 19;
+  width: 220px;
+  max-height: calc(100% - 96px);
+  overflow: auto;
+  padding: 6px 0;
+  border-radius: var(--notos-radius);
+  background: color-mix(in srgb, var(--notos-canvas) 92%, transparent);
+  border: 1px solid var(--notos-border);
+}
+
+.notos-toc-item {
+  display: block;
+  width: calc(100% - 12px);
+  margin: 0 6px;
+  border-radius: var(--notos-radius-sm);
+  text-align: left;
+  padding: 4px 10px;
+  border: 0;
+  background: transparent;
+  transition: background-color var(--notos-transition), color var(--notos-transition);
+  color: var(--notos-text-muted);
+  font-size: 12.5px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notos-toc-item:hover {
+  color: var(--notos-text);
+}
+
+.notos-toc-item.is-active {
+  color: var(--notos-selected-text);
+  background: var(--notos-selected);
+}
+
+/* ---------- 灯箱 ---------- */
+.notos-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  background: rgba(8, 10, 14, 0.88);
+}
+
+.notos-lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 10px 14px;
+  color: #e8eaee;
+}
+
+.notos-lightbox-count {
+  margin-right: auto;
+  font-size: 12.5px;
+  color: #b9bfc9;
+}
+
+.notos-lightbox-stage {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 24px;
+}
+
+.notos-lightbox-image {
+  max-width: 90vw;
+  max-height: 80vh;
+  transition: transform 140ms ease;
+}
+
+.notos-lightbox-svg {
+  color: #e8eaee;
+}
+
+.notos-lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  cursor: pointer;
+}
+
+.notos-lightbox-nav.is-prev {
+  left: 16px;
+}
+
+.notos-lightbox-nav.is-next {
+  right: 16px;
+}
+
+/* ---------- 主题弹框 ---------- */
+.notos-theme-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 248px;
+}
+
+.notos-theme-menu-label {
+  font-size: 11.5px;
+  color: var(--notos-text-muted);
+}
+
+.notos-theme-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.notos-theme-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--notos-radius-sm);
+  background: transparent;
+  color: var(--notos-text);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--notos-transition), color var(--notos-transition);
+}
+
+.notos-theme-item:hover {
+  background: var(--notos-surface-hover);
+}
+
+.notos-theme-item.is-active {
+  background: var(--notos-selected);
+  color: var(--notos-selected-text);
+}
+
+.notos-theme-swatch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 16px;
+  overflow: hidden;
+  border: 1px solid var(--notos-border);
+  border-radius: 4px;
+  background: var(--notos-canvas);
+}
+
+.notos-theme-swatch::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  background: var(--notos-surface);
+}
+
+.notos-theme-name {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notos-theme-kind {
+  font-size: 11px;
+  color: var(--notos-text-muted);
+}
+
+.notos-theme-check {
+  flex: 0 0 auto;
+}
+
+/* ---------- 设置页面（左玻璃导航 + 右纸感圆角卡片，与主工作区同源） ---------- */
+.notos-frame {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  padding: 0;
+}
+
+.notos-settings-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  animation: notos-fade-in 180ms ease-out both;
+}
+
+/* 左侧：返回链接 + 分组导航 + 极简脚注，直接透出玻璃材质 */
+.notos-settings-nav {
+  flex: 0 0 var(--notos-sidebar-w);
+  width: var(--notos-sidebar-w);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  border-right: 0;
+  user-select: none;
+}
+
+.notos-settings-back-row {
+  flex: 0 0 auto;
+  padding: 8px 8px 6px;
+}
+
+.notos-settings-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--notos-radius-sm);
+  background: transparent;
+  color: var(--notos-text-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--notos-transition), color var(--notos-transition);
+}
+
+.notos-settings-back-link:hover {
+  background: var(--notos-surface-hover);
+  color: var(--notos-text);
+}
+
+.notos-settings-nav-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 8px 12px;
+}
+
+.notos-settings-nav-group-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.notos-settings-nav-group {
+  padding: 8px 10px 3px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--notos-text-muted);
+  opacity: 0.85;
+}
+
+.notos-settings-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--notos-radius-sm);
+  background: transparent;
+  color: var(--notos-text-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--notos-transition), color var(--notos-transition);
+}
+
+.notos-settings-nav-item svg {
+  flex: 0 0 auto;
+  opacity: 0.82;
+}
+
+.notos-settings-nav-item:hover {
+  background: var(--notos-surface-hover);
+  color: var(--notos-text);
+}
+
+.notos-settings-nav-item.is-active {
+  background: var(--notos-selected);
+  color: var(--notos-selected-text);
+  font-weight: 600;
+}
+
+.notos-settings-nav-item.is-active svg {
+  color: var(--notos-accent);
+  opacity: 1;
+}
+
+.notos-settings-nav-item:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--notos-accent) 55%, transparent);
+}
+
+.notos-settings-nav-foot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 18px;
+  color: var(--notos-text-muted);
+  font-size: 11.5px;
+  opacity: 0.78;
+}
+
+/* 右侧：独立纸感圆角卡片，与 .notos-pane 像素级一致 */
+.notos-settings-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0 6px 6px 0;
+  background: var(--notos-canvas);
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-window-radius);
+  overflow: hidden;
+}
+
+.notos-settings-topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px max(32px, calc((100% - 720px) / 2)) 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--notos-border) 55%, transparent);
+}
+
+.notos-settings-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.notos-settings-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--notos-text);
+}
+
+.notos-settings-subtitle {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--notos-text-muted);
+}
+
+.notos-settings-subtitle.is-inline {
+  margin-bottom: -6px;
+}
+
+.notos-settings-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 22px 32px 44px;
+}
+
+.notos-settings-content {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* 窄窗（< 880px）：隐藏左导航，顶部改为紧凑返回键 + 单行可滚动分区标签 */
+.notos-settings-navbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--notos-border) 60%, transparent);
+  background: var(--notos-canvas);
+}
+
+.notos-settings-navbar .notos-icon-btn {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+}
+
+.notos-settings-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  padding: 2px 0;
+}
+
+.notos-settings-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.notos-settings-tab {
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--notos-text-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--notos-transition), color var(--notos-transition);
+}
+
+.notos-settings-tab:hover {
+  background: var(--notos-surface-hover);
+  color: var(--notos-text);
+}
+
+.notos-settings-tab.is-active {
+  background: var(--notos-selected);
+  color: var(--notos-selected-text);
+  font-weight: 600;
+}
+
+/* 分组：标题与说明在卡片上方 */
+.notos-settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.notos-settings-group-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.notos-settings-group-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.35;
+  color: var(--notos-text);
+}
+
+.notos-settings-group-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--notos-text-muted);
+}
+
+.notos-settings-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 列表卡片：统一 --notos-radius (10px)、细边框、发丝分隔线 */
+.notos-settings-card {
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius);
+  background: var(--notos-surface);
+  overflow: hidden;
+}
+
+.notos-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 16px;
+  font-size: 13px;
+}
+
+.notos-settings-card > .notos-settings-row + .notos-settings-row {
+  border-top: 1px solid color-mix(in srgb, var(--notos-border) 55%, transparent);
+}
+
+.notos-settings-row.is-stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.notos-settings-row.is-toggle:hover {
+  background: color-mix(in srgb, var(--notos-surface-hover) 55%, transparent);
+}
+
+.notos-settings-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.notos-settings-label > span {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--notos-text);
+}
+
+.notos-settings-label small {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--notos-text-muted);
+}
+
+.notos-settings-control {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 68%;
+}
+
+.notos-settings-row.is-stack .notos-settings-control {
+  width: 100%;
+  max-width: 100%;
+}
+
+.notos-settings-row.is-stack .notos-settings-control .notos-input {
+  flex: 1 1 auto;
+  height: 30px;
+  font-size: 12.5px;
+}
+
+/* 下拉选择器：设置页统一样式 */
+.notos-select.notos-settings-picker {
+  min-width: 196px;
+  height: 28px;
+  padding: 0 8px 0 10px;
+  background: var(--notos-canvas);
+  font-size: 12.5px;
+}
+
+.notos-select.notos-settings-picker.notos-ai-perm-picker {
+  min-width: 128px;
+}
+
+/* 开关：桌面精致比例 36×20 胶囊 */
+.notos-switch {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  width: 36px;
+  height: 20px;
+  padding: 2px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--notos-text-muted) 32%, var(--notos-border));
+  cursor: pointer;
+  transition: background var(--notos-transition);
+}
+
+.notos-switch.is-on {
+  background: var(--notos-accent);
+}
+
+.notos-switch:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--notos-accent) 35%, transparent);
+}
+
+.notos-switch:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.notos-switch-thumb {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transform: translateX(0);
+  transition: transform 160ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.notos-switch.is-on .notos-switch-thumb {
+  transform: translateX(16px);
+}
+
+/* 主题缩略预览卡：2 列网格，外框用 surface、纸面文档卡用 canvas（与真实应用一致） */
+.notos-settings-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.notos-settings-theme-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius);
+  background: var(--notos-surface);
+  color: var(--notos-text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color var(--notos-transition), box-shadow var(--notos-transition);
+}
+
+.notos-settings-theme-card:hover {
+  border-color: color-mix(in srgb, var(--notos-text-muted) 45%, var(--notos-border));
+}
+
+.notos-settings-theme-card.is-active {
+  border-color: var(--notos-accent);
+  box-shadow: inset 0 0 0 1px var(--notos-accent);
+}
+
+.notos-settings-theme-card:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px var(--notos-accent);
+}
+
+.notos-settings-theme-preview {
+  display: flex;
+  width: 100%;
+  height: 82px;
+  background: var(--notos-surface);
+  border-bottom: 1px solid var(--notos-border);
+  overflow: hidden;
+}
+
+.notos-settings-theme-side {
+  flex: 0 0 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 8px;
+  background: transparent;
+}
+
+.notos-settings-theme-side i {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--notos-text-muted) 38%, transparent);
+}
+
+.notos-settings-theme-side i:nth-child(1) {
+  width: 100%;
+}
+
+.notos-settings-theme-side i:nth-child(2) {
+  width: 76%;
+}
+
+.notos-settings-theme-side i:nth-child(3) {
+  width: 90%;
+  background: color-mix(in srgb, var(--notos-accent) 75%, transparent);
+}
+
+.notos-settings-theme-side i:nth-child(4) {
+  width: 62%;
+}
+
+.notos-settings-theme-pane {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 8px 8px 2px;
+  padding: 10px;
+  border: 1px solid var(--notos-border);
+  border-radius: 6px;
+  background: var(--notos-canvas);
+  overflow: hidden;
+}
+
+.notos-settings-theme-pane i {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--notos-text-muted) 32%, transparent);
+}
+
+.notos-settings-theme-pane i.is-title {
+  width: 52%;
+  height: 6px;
+  background: color-mix(in srgb, var(--notos-text) 68%, transparent);
+}
+
+.notos-settings-theme-pane i.is-line {
+  width: 92%;
+}
+
+.notos-settings-theme-pane i.is-short {
+  width: 66%;
+}
+
+.notos-settings-theme-pane i.is-dot {
+  position: absolute;
+  right: 9px;
+  bottom: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--notos-accent);
+}
+
+.notos-settings-theme-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  color: var(--notos-text-muted);
+}
+
+.notos-settings-theme-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 550;
+  color: var(--notos-text);
+}
+
+.notos-settings-theme-scheme {
+  flex: 0 0 auto;
+  font-size: 11px;
+}
+
+.notos-settings-theme-check {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--notos-accent);
+}
+
+/* 窗口材质：3 张横向单选卡 */
+.notos-settings-material-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.notos-settings-material-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius);
+  background: var(--notos-surface);
+  color: var(--notos-text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--notos-transition), box-shadow var(--notos-transition), background var(--notos-transition);
+}
+
+.notos-settings-material-card:hover {
+  border-color: color-mix(in srgb, var(--notos-text-muted) 45%, var(--notos-border));
+}
+
+.notos-settings-material-card.is-active {
+  border-color: var(--notos-accent);
+  box-shadow: inset 0 0 0 1px var(--notos-accent);
+}
+
+.notos-settings-material-card:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px var(--notos-accent);
+}
+
+.notos-settings-material-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.notos-settings-material-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--notos-text);
+}
+
+.notos-settings-material-desc {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--notos-text-muted);
+}
+
+.notos-settings-radio {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid color-mix(in srgb, var(--notos-text-muted) 50%, var(--notos-border));
+  border-radius: 50%;
+  background: transparent;
+  transition: border-color var(--notos-transition), background var(--notos-transition);
+}
+
+.notos-settings-material-card.is-active .notos-settings-radio {
+  border-color: var(--notos-accent);
+  background: var(--notos-accent);
+}
+
+.notos-settings-material-card.is-active .notos-settings-radio::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+@media (max-width: 879.98px) {
+  .notos-frame {
+    padding: 0 6px 6px;
+  }
+
+  .notos-settings-main {
+    margin: 0;
+  }
+
+  .notos-settings-topbar {
+    display: none;
+  }
+
+  .notos-settings-scroll {
+    padding: 16px 18px 36px;
+  }
+
+  .notos-settings-content {
+    gap: 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .notos-settings-theme-grid,
+  .notos-settings-material-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .notos-settings-row {
+    flex-wrap: wrap;
+  }
+
+  .notos-settings-control {
+    max-width: 100%;
+  }
+}
+/* ---------- 滑块：长圆形滑条按钮 ---------- */
+.notos-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 180px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.notos-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--notos-check) 0,
+    var(--notos-check) var(--notos-range-progress, 50%),
+    var(--notos-border) var(--notos-range-progress, 50%),
+    var(--notos-border) 100%
+  );
+}
+
+.notos-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 10px;
+  margin-top: -2px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--notos-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+  transition: transform var(--notos-transition), background-color var(--notos-transition);
+}
+
+.notos-range:hover::-webkit-slider-thumb {
+  transform: scale(1.12, 1.25);
+}
+
+.notos-range:active::-webkit-slider-thumb {
+  transform: scale(1.2, 1.4);
+}
+
+.notos-range:focus-visible {
+  outline: none;
+}
+
+.notos-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px var(--notos-selected), 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+.notos-range::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--notos-border);
+}
+
+.notos-range::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--notos-check);
+}
+
+.notos-range::-moz-range-thumb {
+  width: 24px;
+  height: 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--notos-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+/* ---------- 小悬浮窗：统一磨砂半透明（任何窗口材质下都生效） ----------
+   覆盖菜单、弹层、选区气泡、斜杠菜单、表格工具栏、提示条、阅读工具条与目录。
+   模态框保持不透明，避免正文被背景干扰。 */
+.notos-menu,
+.notos-popover,
+.notos-bubble,
+.notos-slash,
+.notos-toast,
+.notos-toc {
+  background: color-mix(in srgb, var(--notos-canvas) 66%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+}
+
+/* 阅读工具条内含 .notos-popover（同为毛玻璃层）。若工具条自身带 backdrop-filter，
+   Chromium 下子级弹出层的 backdrop-filter 取不到页面背景；毛玻璃挪到 ::before，工具条本身保持透明 */
+.notos-reader-bar {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.notos-reader-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--notos-canvas) 66%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  pointer-events: none;
+}
+
+/* ---------- 冲突差异面板（点击「对比差异」后展开在提示条下方） ---------- */
+.notos-conflict-diff {
+  display: flex;
+  flex-direction: column;
+  max-height: 42vh;
+  border-bottom: 1px solid var(--notos-border);
+  background: var(--notos-canvas);
+  font-size: 12.5px;
+}
+
+.notos-conflict-diff-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--notos-border);
+  background: var(--notos-surface);
+  color: var(--notos-text-muted);
+}
+
+.notos-conflict-diff-title {
+  font-weight: 600;
+  color: var(--notos-text);
+}
+
+.notos-conflict-diff-stats {
+  display: flex;
+  gap: 8px;
+  margin-right: auto;
+  font-family: var(--notos-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.notos-conflict-diff-added {
+  color: color-mix(in srgb, var(--notos-text) 55%, var(--notos-selected));
+}
+
+.notos-conflict-diff-removed {
+  color: var(--notos-danger);
+}
+
+.notos-conflict-diff-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.notos-conflict-diff-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 0 8px;
+  font-family: var(--notos-font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.notos-conflict-diff-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.notos-conflict-diff-line.is-add {
+  background: color-mix(in srgb, var(--notos-selected) 55%, transparent);
+}
+
+.notos-conflict-diff-line.is-remove {
+  background: color-mix(in srgb, var(--notos-danger) 14%, transparent);
+  color: color-mix(in srgb, var(--notos-text) 72%, var(--notos-danger));
+}
+
+.notos-conflict-diff-line.is-equal {
+  color: var(--notos-text-muted);
+}
+
+.notos-conflict-diff-gutter {
+  flex: 0 0 auto;
+  width: 34px;
+  text-align: right;
+  color: var(--notos-text-muted);
+  opacity: 0.6;
+  user-select: none;
+}
+
+.notos-conflict-diff-sign {
+  flex: 0 0 auto;
+  width: 10px;
+  text-align: center;
+  color: var(--notos-text-muted);
+  user-select: none;
+}
+
+.notos-conflict-diff-line.is-remove .notos-conflict-diff-sign {
+  color: var(--notos-danger);
+}
+
+.notos-conflict-diff-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.notos-conflict-diff-hint {
+  margin: 6px 14px;
+  color: var(--notos-text-muted);
+}
+
+.notos-conflict-diff-hint.is-error {
+  color: var(--notos-danger);
+}
+
+/* ---------- 文档内查找 / 替换浮条（Ctrl+F） ---------- */
+.notos-find-bar {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  z-index: 42;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  /* 固定宽度并在窄窗格里收窄；行内不换行，由输入框收缩让出空间，避免按钮被拆到两行 */
+  width: min(432px, calc(100% - 32px));
+  max-width: calc(100% - 32px);
+  padding: 8px;
+  border-radius: var(--notos-radius);
+  background: color-mix(in srgb, var(--notos-canvas) 88%, transparent);
+  border: 1px solid var(--notos-border);
+  box-shadow: var(--notos-shadow);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+
+.notos-find-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.notos-find-input {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  font-size: 12.5px;
+}
+
+.notos-find-row > .notos-btn {
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+.notos-find-bar .notos-icon-btn {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+}
+
+.notos-find-count {
+  flex: 0 0 auto;
+  min-width: 34px;
+  text-align: center;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--notos-text-muted);
+}
+
+.notos-find-count.is-error {
+  color: var(--notos-danger);
+}
+
+.notos-find-opt {
+  flex: 0 0 auto;
+  min-width: 22px;
+  height: 24px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: var(--notos-radius-sm);
+  background: transparent;
+  color: var(--notos-text-muted);
+  font-family: var(--notos-font-mono);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background var(--notos-transition),
+    color var(--notos-transition),
+    border-color var(--notos-transition);
+}
+
+.notos-find-opt:hover {
+  background: var(--notos-surface-hover);
+  color: var(--notos-text);
+}
+
+.notos-find-opt.is-active {
+  background: color-mix(in srgb, var(--notos-accent) 18%, transparent);
+  border-color: color-mix(in srgb, var(--notos-accent) 45%, transparent);
+  color: var(--notos-text);
+}
+
+.notos-prose .notos-find-hit {
+  background: color-mix(in srgb, var(--notos-accent) 24%, transparent);
+  border-radius: 2px;
+}
+
+.notos-prose .notos-find-hit.is-current {
+  background: color-mix(in srgb, var(--notos-accent) 48%, transparent);
+}
+
+/* ---------- Phase A: 置顶与最近记录（EmptyState） ---------- */
+.notos-empty-recent {
+  width: min(460px, 88vw);
+  margin-top: 22px;
+  padding: 12px 14px;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius);
+  background: color-mix(in srgb, var(--notos-surface) 72%, transparent);
+  text-align: left;
+}
+
+.notos-empty-recent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.notos-empty-recent-tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.notos-empty-recent-tab {
+  border: 0;
+  background: transparent;
+  color: var(--notos-text-muted);
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: var(--notos-radius-sm);
+  cursor: pointer;
+}
+
+.notos-empty-recent-tab.is-active {
+  background: var(--notos-selected);
+  color: var(--notos-text);
+  font-weight: 550;
+}
+
+.notos-empty-recent-hint {
+  font-size: 11px;
+  color: var(--notos-text-muted);
+  opacity: 0.78;
+}
+
+.notos-empty-recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.notos-empty-recent-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--notos-radius-sm);
+  cursor: pointer;
+  color: var(--notos-text);
+  font-size: 12.5px;
+  transition: background var(--notos-transition);
+}
+
+.notos-empty-recent-row:hover {
+  background: var(--notos-surface-hover);
+}
+
+.notos-empty-recent-icon {
+  flex: 0 0 auto;
+  color: var(--notos-text-muted);
+}
+
+.notos-empty-recent-icon.is-pin {
+  color: var(--notos-accent);
+}
+
+.notos-empty-recent-name {
+  flex: 0 1 auto;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notos-empty-recent-dir {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 11.5px;
+  color: var(--notos-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.8;
+}
+
+.notos-empty-recent-remove {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--notos-text-muted);
+  opacity: 0;
+  cursor: pointer;
+}
+
+.notos-empty-recent-row:hover .notos-empty-recent-remove {
+  opacity: 0.8;
+}
+
+.notos-empty-recent-remove:hover {
+  background: var(--notos-selected);
+  color: var(--notos-text);
+  opacity: 1;
+}
+
+.notos-empty-recent-empty {
+  padding: 12px 4px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--notos-text-muted);
+}
+
+/* ---------- Phase A: 文件树置顶分组 ---------- */
+.notos-tree-pinned {
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--notos-border);
+}
+
+.notos-tree-pinned-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--notos-text-muted);
+  font-size: 11.5px;
+  font-weight: 550;
+  cursor: pointer;
+  border-radius: var(--notos-radius-sm);
+}
+
+.notos-tree-pinned-head:hover {
+  background: var(--notos-surface-hover);
+  color: var(--notos-text);
+}
+
+.notos-tree-pinned-count {
+  margin-left: auto;
+  font-size: 10.5px;
+  opacity: 0.72;
+}
+
+.notos-tree-pin-mark {
+  margin-left: auto;
+  color: var(--notos-accent);
+  opacity: 0.78;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ---------- Phase A: 命令面板扩展样式 ---------- */
+.notos-quickopen-cat {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--notos-text-muted);
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--notos-surface);
+  border: 1px solid var(--notos-border);
+}
+
+.notos-quickopen-badge {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  color: var(--notos-accent);
+  background: color-mix(in srgb, var(--notos-accent) 12%, transparent);
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.notos-quickopen-icon.is-pin {
+  color: var(--notos-accent);
+}
+
+/* ---------- Phase A: 快捷键速查表 ---------- */
+.notos-shortcuts-modal {
+  width: min(680px, calc(100vw - 32px));
+  max-height: min(78vh, 620px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.notos-shortcuts-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.notos-shortcuts-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notos-shortcuts-title h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.notos-shortcuts-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-surface);
+  color: var(--notos-text-muted);
+}
+
+.notos-shortcuts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+@media (max-width: 600px) {
+  .notos-shortcuts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.notos-shortcuts-group h3 {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--notos-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.notos-shortcuts-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.notos-shortcuts-group li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 6px;
+  border-radius: var(--notos-radius-sm);
+  font-size: 12.5px;
+}
+
+.notos-shortcuts-label {
+  display: flex;
+  flex-direction: column;
+  color: var(--notos-text);
+}
+
+.notos-shortcuts-label small {
+  font-size: 10.5px;
+  color: var(--notos-text-muted);
+}
+
+.notos-shortcuts-kbd {
+  flex: 0 0 auto;
+  font-family: var(--notos-font-mono);
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--notos-border);
+  background: var(--notos-surface);
+  color: var(--notos-text-muted);
+  white-space: nowrap;
+}
+
+.notos-shortcuts-empty {
+  grid-column: 1 / -1;
+  padding: 24px 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--notos-text-muted);
+}
+
+/* ---------- Phase A: 模板选择器 ---------- */
+.notos-template-modal {
+  width: min(760px, calc(100vw - 32px));
+  height: min(76vh, 560px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.notos-template-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.notos-template-list {
+  overflow-y: auto;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  padding: 8px;
+  background: var(--notos-surface);
+}
+
+.notos-template-group {
+  margin-bottom: 10px;
+}
+
+.notos-template-group-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--notos-text-muted);
+  padding: 2px 6px 4px;
+}
+
+.notos-template-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: var(--notos-radius-sm);
+  font-size: 12.5px;
+  cursor: pointer;
+  color: var(--notos-text);
+}
+
+.notos-template-item:hover {
+  background: var(--notos-surface-hover);
+}
+
+.notos-template-item.is-active {
+  background: var(--notos-selected);
+  font-weight: 550;
+}
+
+.notos-template-item-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notos-template-item-del {
+  border: 0;
+  background: transparent;
+  color: var(--notos-text-muted);
+  cursor: pointer;
+  padding: 2px;
+  border-radius: 4px;
+  opacity: 0;
+}
+
+.notos-template-item:hover .notos-template-item-del {
+  opacity: 0.85;
+}
+
+.notos-template-item-del:hover {
+  color: var(--notos-danger, #c43d3d);
+  opacity: 1;
+}
+
+.notos-template-preview-pane {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notos-template-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--notos-text-muted);
+}
+
+.notos-template-hint {
+  font-size: 11px;
+  color: var(--notos-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notos-template-preview {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-canvas);
+  color: var(--notos-text);
+  font-family: var(--notos-font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
+.notos-template-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.notos-template-open-dir {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+}
+
+.notos-template-empty {
+  padding: 18px 8px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--notos-text-muted);
+}
+
+/* ---------- Phase A: 大纲章节拖拽指示 ---------- */
+.notos-outline-item.is-drag-source {
+  opacity: 0.45;
+}
+
+.notos-outline-item.is-drop-before {
+  box-shadow: inset 0 2px 0 var(--notos-accent);
+}
+
+.notos-outline-item.is-drop-after {
+  box-shadow: inset 0 -2px 0 var(--notos-accent);
+}
+
+.notos-outline-item.is-drop-invalid {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- Phase B: 工作区图片资产管理弹窗 ---------- */
+.notos-assets-modal {
+  width: min(820px, calc(100vw - 32px));
+  height: min(82vh, 640px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.notos-assets-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.notos-assets-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-surface);
+}
+
+.notos-assets-stat span {
+  font-size: 11.5px;
+  color: var(--notos-text-muted);
+}
+
+.notos-assets-stat strong {
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.notos-assets-stat small {
+  font-size: 11px;
+  color: var(--notos-text-muted);
+}
+
+.notos-assets-stat.is-warn strong {
+  color: #b4690e;
+}
+
+.notos-assets-stat.is-danger strong {
+  color: var(--notos-danger, #d2453d);
+}
+
+.notos-assets-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.notos-assets-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-surface);
+  border: 1px solid var(--notos-border);
+}
+
+.notos-assets-tabs button {
+  border: 0;
+  background: transparent;
+  color: var(--notos-text-muted);
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.notos-assets-tabs button.is-active {
+  background: var(--notos-canvas);
+  color: var(--notos-text);
+  font-weight: 550;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.notos-assets-search {
+  flex: 1 1 180px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-surface);
+  color: var(--notos-text-muted);
+}
+
+.notos-assets-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--notos-text);
+  font-size: 12.5px;
+}
+
+.notos-assets-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.notos-assets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 10px;
+}
+
+.notos-assets-card {
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-canvas);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.notos-assets-card.is-orphan {
+  border-color: color-mix(in srgb, #d98a1f 45%, var(--notos-border));
+}
+
+.notos-assets-card.is-checked {
+  border-color: var(--notos-danger, #d2453d);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--notos-danger, #d2453d) 40%, transparent);
+}
+
+.notos-assets-thumb-wrap {
+  position: relative;
+  height: 108px;
+  background: var(--notos-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.notos-assets-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.notos-assets-check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  border: 0;
+  border-radius: 5px;
+  padding: 3px;
+  background: color-mix(in srgb, var(--notos-canvas) 88%, transparent);
+  color: var(--notos-text);
+  cursor: pointer;
+  display: inline-flex;
+}
+
+.notos-assets-meta {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.notos-assets-name {
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notos-assets-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--notos-text-muted);
+}
+
+.notos-assets-ref-badge {
+  border: 0;
+  border-radius: 999px;
+  padding: 1px 6px;
+  font-size: 10.5px;
+  background: var(--notos-selected);
+  color: var(--notos-text);
+  cursor: pointer;
+}
+
+.notos-assets-ref-badge.is-orphan {
+  background: color-mix(in srgb, #d98a1f 18%, transparent);
+  color: #b4690e;
+  cursor: default;
+}
+
+.notos-assets-refs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--notos-border);
+}
+
+.notos-assets-ref-link {
+  border: 0;
+  background: transparent;
+  padding: 2px 0;
+  text-align: left;
+  font-size: 11px;
+  color: var(--notos-accent);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notos-assets-broken-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.notos-assets-broken-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-canvas);
+  color: var(--notos-text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.notos-assets-broken-row:hover {
+  background: var(--notos-surface-hover);
+}
+
+.notos-assets-broken-icon {
+  flex: 0 0 auto;
+  color: var(--notos-danger, #d2453d);
+}
+
+.notos-assets-broken-doc {
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.notos-assets-broken-src {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--notos-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notos-assets-empty {
+  padding: 40px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--notos-text-muted);
+}
+
+.notos-assets-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--notos-radius-sm);
+  background: color-mix(in srgb, var(--notos-danger, #d2453d) 12%, transparent);
+  color: var(--notos-danger, #d2453d);
+  font-size: 12px;
+}
+
+/* ---------- Phase B: 图床、自定义主题、微调器与字体 ---------- */
+.notos-settings-input-sm {
+  width: 210px;
+}
+
+.notos-s3-keys-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.notos-custom-theme-list {
+  border-top: 1px solid var(--notos-border);
+  padding: 6px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.notos-custom-theme-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--notos-radius-sm);
+  cursor: pointer;
+}
+
+.notos-custom-theme-row:hover {
+  background: var(--notos-surface-hover);
+}
+
+.notos-custom-theme-row.is-active {
+  background: var(--notos-selected);
+}
+
+.notos-custom-theme-name {
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.notos-custom-theme-badge {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--notos-text-muted);
+}
+
+.notos-tweaker-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--notos-text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+}
+
+.notos-tweaker-dot {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--notos-accent);
+  background: color-mix(in srgb, var(--notos-accent) 12%, transparent);
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.notos-tweaker-body {
+  padding: 0 16px 14px;
+  border-top: 1px solid var(--notos-border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.notos-tweaker-grid {
+  padding-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+
+.notos-tweaker-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--notos-text-muted);
+}
+
+.notos-tweaker-input {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.notos-tweaker-input input[type="color"] {
+  width: 30px;
+  height: 30px;
+  padding: 1px;
+  border: 1px solid var(--notos-border);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.notos-tweaker-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

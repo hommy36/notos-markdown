@@ -1,0 +1,1984 @@
+/* ============================================================
+   Notos AI 助手样式
+   设计原则：与 Notos 的「纸感圆角卡片 + 磨砂浮层 + 克制中性色」统一。
+   字号收敛为 4 档：11.5px / 12.5px / 13.5px / 15px。
+   圆角复用：--notos-radius-sm / --notos-radius / --notos-radius-lg / 999px。
+   ============================================================ */
+
+/* ---------- 窗格容器与面板外壳 ---------- */
+.notos-pane.is-ai {
+  background: var(--notos-canvas);
+}
+
+.notos-ai-panel {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: var(--notos-canvas);
+  color: var(--notos-text);
+}
+
+/* ---------- 顶栏：与纸面同底，极淡发丝分隔 ---------- */
+.notos-ai-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 38px;
+  padding: 0 8px 0 12px;
+  background: var(--notos-canvas);
+  border-bottom: 1px solid color-mix(in srgb, var(--notos-border) 55%, transparent);
+  user-select: none;
+}
+
+.notos-ai-header-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.notos-ai-header-actions .notos-icon-btn {
+  width: 26px;
+  height: 26px;
+}
+
+/* 顶栏 Agent 选择器：无边框轻触发器 */
+.notos-picker.notos-ai-cli-select {
+  height: 26px;
+  max-width: 168px;
+  padding: 0 6px 0 8px;
+  border-color: transparent;
+  border-radius: var(--notos-radius-sm);
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--notos-text);
+}
+
+.notos-picker.notos-ai-cli-select:hover:not(:disabled),
+.notos-picker.notos-ai-cli-select.is-open {
+  background: var(--notos-surface-hover);
+  border-color: transparent;
+}
+
+.notos-ai-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes notos-ai-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.notos-ai-spin {
+  animation: notos-ai-spin 0.9s linear infinite;
+}
+
+/* ---------- 提示横幅 ---------- */
+.notos-ai-banner {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 12px 0;
+  padding: 7px 10px;
+  border: 1px solid color-mix(in srgb, var(--notos-border) 80%, transparent);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-surface);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--notos-text);
+}
+
+.notos-ai-banner.is-inline {
+  margin: 4px 0 0;
+}
+
+.notos-ai-banner.is-error svg {
+  color: var(--notos-danger);
+}
+
+.notos-ai-banner.is-warning svg {
+  color: var(--notos-callout-warning);
+}
+
+.notos-ai-banner > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notos-ai-banner.is-inline > span {
+  white-space: normal;
+  word-break: break-word;
+}
+
+.notos-ai-banner > svg {
+  flex: 0 0 auto;
+}
+
+.notos-ai-banner button {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-surface-hover);
+  color: var(--notos-text);
+  font-family: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background-color var(--notos-transition);
+}
+
+.notos-ai-banner button:hover {
+  background: var(--notos-selected);
+  color: var(--notos-selected-text);
+}
+
+/* ---------- 消息流 ---------- */
+.notos-ai-messages {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 14px 12px;
+}
+
+/* ---------- 空态：克制排印 + 单行轻量建议 ---------- */
+.notos-ai-empty {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px 8px 28px;
+}
+
+.notos-ai-empty-hero {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+}
+
+.notos-ai-empty-mark {
+  flex: 0 0 auto;
+  color: var(--notos-text-muted);
+}
+
+.notos-ai-empty-title {
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--notos-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notos-ai-suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.notos-ai-suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 11px;
+  border: 0;
+  border-radius: var(--notos-radius);
+  background: color-mix(in srgb, var(--notos-surface) 80%, transparent);
+  color: var(--notos-text);
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--notos-transition), color var(--notos-transition);
+}
+
+.notos-ai-suggestion:hover:not(:disabled) {
+  background: var(--notos-surface-hover);
+}
+
+.notos-ai-suggestion:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.notos-ai-suggestion-arrow {
+  flex: 0 0 auto;
+  color: var(--notos-text-muted);
+  opacity: 0.55;
+  transition: opacity var(--notos-transition), transform var(--notos-transition);
+}
+
+.notos-ai-suggestion:hover:not(:disabled) .notos-ai-suggestion-arrow {
+  opacity: 1;
+  transform: translate(1px, -1px);
+}
+
+.notos-ai-empty-meta {
+  padding: 0 4px;
+  font-size: 11.5px;
+  color: var(--notos-text-muted);
+  opacity: 0.78;
+}
+
+/* ---------- 消息条目 ---------- */
+.notos-ai-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.notos-ai-msg.is-user {
+  align-items: flex-end;
+}
+
+.notos-ai-user-ctx-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: 92%;
+}
+
+.notos-ai-user-ctx-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 220px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--notos-surface-hover);
+  color: var(--notos-text-muted);
+  font-size: 11.5px;
+  line-height: 1;
+}
+
+.notos-ai-user-ctx-pill > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notos-ai-user-bubble {
+  max-width: 90%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--notos-radius);
+  background: var(--notos-surface);
+  color: var(--notos-text);
+  font-size: 13.5px;
+  line-height: 1.65;
+  word-break: break-word;
+}
+
+.notos-ai-user-text {
+  white-space: pre-wrap;
+}
+
+.notos-ai-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.notos-ai-attachment {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--notos-surface-hover);
+  color: var(--notos-text-muted);
+  font-size: 11.5px;
+}
+
+.notos-ai-msg.is-assistant {
+  align-items: stretch;
+  gap: 8px;
+}
+
+.notos-ai-thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--notos-text-muted);
+}
+
+.notos-ai-msg-error {
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--notos-danger) 30%, transparent);
+  border-radius: var(--notos-radius-sm);
+  background: color-mix(in srgb, var(--notos-danger) 8%, transparent);
+  color: var(--notos-danger);
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.notos-ai-msg-meta {
+  font-size: 11.5px;
+  color: var(--notos-text-muted);
+  opacity: 0.72;
+}
+
+/* ---------- 改动文件 ---------- */
+.notos-ai-changed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.notos-ai-changed-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-surface);
+  color: var(--notos-text);
+  font-family: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background-color var(--notos-transition);
+}
+
+.notos-ai-changed-chip:hover {
+  background: var(--notos-surface-hover);
+}
+
+.notos-ai-changed-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--notos-font-mono);
+}
+
+.notos-ai-diff-add {
+  color: var(--notos-callout-tip);
+  font-family: var(--notos-font-mono);
+}
+
+.notos-ai-diff-del {
+  color: var(--notos-danger);
+  font-family: var(--notos-font-mono);
+}
+
+/* ---------- 思考过程（轻量无框折叠行） ---------- */
+.notos-ai-reasoning {
+  border: 0;
+  background: transparent;
+}
+
+.notos-ai-reasoning > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  margin-left: -6px;
+  border-radius: var(--notos-radius-sm);
+  list-style: none;
+  color: var(--notos-text-muted);
+  font-size: 12.5px;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--notos-transition), color var(--notos-transition);
+}
+
+.notos-ai-reasoning > summary::-webkit-details-marker {
+  display: none;
+}
+
+.notos-ai-reasoning > summary:hover {
+  background: var(--notos-surface-hover);
+  color: var(--notos-text);
+}
+
+.notos-ai-reasoning-caret {
+  flex: 0 0 auto;
+  transition: transform var(--notos-transition);
+}
+
+.notos-ai-reasoning[open] .notos-ai-reasoning-caret {
+  transform: rotate(90deg);
+}
+
+.notos-ai-reasoning-body {
+  margin-top: 4px;
+  padding: 8px 10px;
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-surface);
+  color: var(--notos-text-muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+/* ---------- 工具调用（去框化内联折叠行） ---------- */
+.notos-ai-tool {
+  border: 0;
+  background: transparent;
+}
+
+.notos-ai-tool-head {
+  display: flex;
+  min-width: 0;
+}
+
+.notos-ai-tool-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 6px;
+  margin: 0 -6px;
+  border: 0;
+  border-radius: var(--notos-radius-sm);
+  background: transparent;
+  color: var(--notos-text-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--notos-transition), color var(--notos-transition);
+}
+
+.notos-ai-tool-toggle:hover {
+  background: var(--notos-surface-hover);
+  color: var(--notos-text);
+}
+
+.notos-ai-chevron {
+  flex: 0 0 auto;
+  color: var(--notos-text-muted);
+  opacity: 0.7;
+  transition: transform var(--notos-transition);
+}
+
+.notos-ai-chevron.is-open {
+  transform: rotate(90deg);
+}
+
+.notos-ai-tool-ok {
+  flex: 0 0 auto;
+  color: var(--notos-callout-tip);
+}
+
+.notos-ai-tool-err {
+  flex: 0 0 auto;
+  color: var(--notos-danger);
+}
+
+.notos-ai-tool-kind {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--notos-text);
+  font-weight: 500;
+}
+
+.notos-ai-tool-summary,
+.notos-ai-tool-path {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--notos-font-mono);
+  font-size: 11.5px;
+  color: var(--notos-text-muted);
+}
+
+.notos-ai-tool-path {
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--notos-border) 90%, transparent);
+  text-underline-offset: 2px;
+}
+
+.notos-ai-tool-path:hover {
+  color: var(--notos-accent);
+  text-decoration-color: var(--notos-accent);
+}
+
+.notos-ai-tool-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-surface);
+}
+
+.notos-ai-tool-command,
+.notos-ai-tool-output,
+.notos-ai-tool-error {
+  margin: 0;
+  font-family: var(--notos-font-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.notos-ai-tool-prompt {
+  color: var(--notos-accent);
+  user-select: none;
+}
+
+.notos-ai-tool-output {
+  color: var(--notos-text-muted);
+}
+
+.notos-ai-tool-error {
+  color: var(--notos-danger);
+}
+
+.notos-ai-tool-empty {
+  font-size: 11.5px;
+  color: var(--notos-text-muted);
+  opacity: 0.78;
+}
+
+.notos-ai-tool-todos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12.5px;
+}
+
+.notos-ai-tool-todos li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--notos-text);
+}
+
+.notos-ai-tool-todos li.is-completed {
+  color: var(--notos-text-muted);
+  text-decoration: line-through;
+}
+
+.notos-ai-todo-mark {
+  flex: 0 0 auto;
+  color: var(--notos-text-muted);
+}
+
+.notos-ai-tool-todos li.is-completed .notos-ai-todo-mark {
+  color: var(--notos-callout-tip);
+}
+
+/* ---------- 权限 / 计划 / 表单卡片（与 .notos-settings-card 同源） ---------- */
+.notos-ai-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius);
+  background: var(--notos-surface);
+  font-size: 12.5px;
+}
+
+.notos-ai-card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--notos-text);
+}
+
+.notos-ai-card-head svg {
+  flex: 0 0 auto;
+  color: var(--notos-accent);
+}
+
+.notos-ai-card-head.is-warning svg {
+  color: var(--notos-callout-warning);
+}
+
+.notos-ai-perm-message {
+  color: var(--notos-text);
+  font-size: 12.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.notos-ai-perm-resources {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.notos-ai-perm-resources code {
+  display: block;
+  padding: 5px 8px;
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-canvas);
+  font-family: var(--notos-font-mono);
+  font-size: 11.5px;
+  color: var(--notos-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notos-ai-plan-body {
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 8px 10px;
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-canvas);
+}
+
+.notos-ai-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.notos-ai-card-actions .notos-btn {
+  height: 28px;
+  padding: 0 11px;
+  font-size: 12.5px;
+}
+
+.notos-ai-card-hint {
+  font-size: 11.5px;
+  color: var(--notos-text-muted);
+}
+
+/* ---------- 表单卡片 ---------- */
+.notos-ai-form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.notos-ai-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.notos-ai-form-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--notos-text);
+}
+
+.notos-ai-required {
+  color: var(--notos-danger);
+}
+
+.notos-ai-form-desc {
+  font-size: 11.5px;
+  color: var(--notos-text-muted);
+  line-height: 1.45;
+}
+
+.notos-ai-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.notos-ai-pill {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--notos-border);
+  border-radius: 999px;
+  background: var(--notos-canvas);
+  color: var(--notos-text);
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background-color var(--notos-transition), border-color var(--notos-transition), color var(--notos-transition);
+}
+
+.notos-ai-pill:hover {
+  background: var(--notos-surface-hover);
+}
+
+.notos-ai-pill.is-active {
+  background: var(--notos-selected);
+  border-color: transparent;
+  color: var(--notos-selected-text);
+}
+
+.notos-ai-form-select {
+  width: 100%;
+  height: 28px;
+}
+
+.notos-ai-form-input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-canvas);
+  color: var(--notos-text);
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+}
+
+.notos-ai-form-input:focus {
+  border-color: color-mix(in srgb, var(--notos-accent) 60%, var(--notos-border));
+}
+
+/* ---------- 助手 Markdown 正文（对齐 .notos-prose） ---------- */
+.notos-ai-md {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13.5px;
+  line-height: 1.72;
+  color: var(--notos-text);
+  word-break: break-word;
+}
+
+.notos-ai-md-p {
+  margin: 0;
+}
+
+.notos-ai-md-h {
+  margin: 6px 0 0;
+  font-weight: 650;
+  line-height: 1.4;
+  color: var(--notos-text);
+}
+
+.notos-ai-md-h1,
+.notos-ai-md-h2 {
+  font-size: 15px;
+}
+
+.notos-ai-md-h3,
+.notos-ai-md-h4,
+.notos-ai-md-h5,
+.notos-ai-md-h6 {
+  font-size: 13.5px;
+}
+
+.notos-ai-md-quote {
+  margin: 2px 0;
+  padding: 2px 0 2px 11px;
+  border-left: 2px solid color-mix(in srgb, var(--notos-text-muted) 40%, transparent);
+  color: var(--notos-text-muted);
+}
+
+.notos-ai-md-hr {
+  margin: 6px 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--notos-border) 75%, transparent);
+}
+
+.notos-ai-md-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.notos-ai-md-list li {
+  min-width: 0;
+}
+
+.notos-ai-md-list li.is-task {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  list-style: none;
+  margin-left: -18px;
+}
+
+.notos-ai-md-checkbox {
+  margin: 5px 0 0;
+  flex: 0 0 auto;
+  accent-color: var(--notos-accent);
+  pointer-events: none;
+}
+
+.notos-ai-md-li-body {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.notos-ai-md-li-p {
+  margin: 0;
+}
+
+.notos-ai-md-code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--notos-code-bg);
+  font-family: var(--notos-font-mono);
+  font-size: 0.9em;
+}
+
+.notos-ai-md-link {
+  color: var(--notos-accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--notos-accent) 45%, transparent);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.notos-ai-md-link:hover {
+  text-decoration-color: var(--notos-accent);
+}
+
+.notos-ai-md-img-alt {
+  color: var(--notos-text-muted);
+  font-size: 12.5px;
+}
+
+/* 表格 */
+.notos-ai-md-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid color-mix(in srgb, var(--notos-border) 80%, transparent);
+  border-radius: var(--notos-radius-sm);
+}
+
+.notos-ai-md-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.notos-ai-md-table th,
+.notos-ai-md-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--notos-border) 60%, transparent);
+  text-align: left;
+  vertical-align: top;
+}
+
+.notos-ai-md-table th {
+  background: var(--notos-surface);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.notos-ai-md-table tr:last-child td {
+  border-bottom: 0;
+}
+
+/* 代码块（Shiki / 回退） */
+.notos-ai-code-block {
+  border: 1px solid color-mix(in srgb, var(--notos-border) 75%, transparent);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-code-bg);
+  overflow: hidden;
+}
+
+.notos-ai-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 26px;
+  padding: 0 8px 0 10px;
+  background: color-mix(in srgb, var(--notos-surface) 70%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--notos-border) 55%, transparent);
+  font-family: var(--notos-font-mono);
+  font-size: 11.5px;
+  color: var(--notos-text-muted);
+}
+
+.notos-ai-code-head button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--notos-radius-sm);
+  background: transparent;
+  color: var(--notos-text-muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background-color var(--notos-transition), color var(--notos-transition);
+}
+
+.notos-ai-code-head button:hover {
+  background: var(--notos-surface-hover);
+  color: var(--notos-text);
+}
+
+.notos-ai-code-block pre,
+.notos-ai-code-shiki pre {
+  margin: 0 !important;
+  padding: 10px 12px;
+  overflow-x: auto;
+  background: transparent !important;
+  font-family: var(--notos-font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+/* 数学公式 */
+.notos-ai-math-block {
+  padding: 8px 10px;
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-surface);
+  overflow-x: auto;
+  text-align: center;
+}
+
+.notos-ai-math-inline {
+  padding: 0 1px;
+}
+
+.notos-ai-math-fallback {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-code-bg);
+  font-family: var(--notos-font-mono);
+  font-size: 12.5px;
+  overflow-x: auto;
+}
+
+/* ---------- 底部输入区：轻盈的 2 行纸感输入岛 ---------- */
+.notos-ai-composer {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 8px 12px 12px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--notos-canvas) 0%, transparent) 0%,
+    var(--notos-canvas) 14px
+  );
+}
+
+.notos-ai-composer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px 8px;
+  border: 1px solid color-mix(in srgb, var(--notos-border) 85%, transparent);
+  border-radius: var(--notos-radius-lg);
+  background: var(--notos-surface);
+  transition: border-color var(--notos-transition), background-color var(--notos-transition);
+}
+
+.notos-ai-composer-card:focus-within {
+  border-color: color-mix(in srgb, var(--notos-text-muted) 50%, var(--notos-border));
+}
+
+.notos-ai-textarea {
+  width: 100%;
+  min-height: 44px;
+  max-height: 136px;
+  padding: 2px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--notos-text);
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.55;
+  resize: none;
+  outline: none;
+}
+
+.notos-ai-textarea::placeholder {
+  color: var(--notos-text-muted);
+  opacity: 0.72;
+}
+
+.notos-ai-composer-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.notos-ai-composer-row.is-options {
+  gap: 4px;
+}
+
+.notos-ai-composer-row.is-controls {
+  gap: 6px;
+}
+
+.notos-ai-composer-spacer {
+  flex: 1 1 auto;
+  min-width: 4px;
+}
+
+.notos-ai-ctx-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--notos-text-muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background-color var(--notos-transition), color var(--notos-transition);
+}
+
+.notos-ai-ctx-chip:hover {
+  background: var(--notos-surface-hover);
+  color: var(--notos-text);
+}
+
+.notos-ai-ctx-chip.is-active {
+  background: var(--notos-selected);
+  color: var(--notos-selected-text);
+}
+
+.notos-ai-ctx-chip.is-active.is-empty {
+  opacity: 0.65;
+}
+
+/* 无边框轻量模型与思考强度选择器 */
+.notos-picker.notos-ai-ghost-select {
+  height: 26px;
+  max-width: 190px;
+  padding: 0 6px 0 7px;
+  border-color: transparent;
+  border-radius: var(--notos-radius-sm);
+  background: transparent;
+  font-size: 11.5px;
+  color: var(--notos-text-muted);
+}
+
+.notos-picker.notos-ai-model-select {
+  flex: 0 1 auto;
+  min-width: 64px;
+  max-width: 148px;
+}
+
+.notos-picker.notos-ai-effort-select {
+  flex: 0 1 auto;
+  min-width: 56px;
+  max-width: 108px;
+}
+
+.notos-picker.notos-ai-ghost-select:hover:not(:disabled),
+.notos-picker.notos-ai-ghost-select.is-open {
+  background: var(--notos-surface-hover);
+  color: var(--notos-text);
+  border-color: transparent;
+}
+
+/* 权限 / 推理 Popover 按钮 */
+.notos-ai-config-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: var(--notos-radius-sm);
+  background: transparent;
+  color: var(--notos-text-muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background-color var(--notos-transition), color var(--notos-transition);
+}
+
+.notos-ai-config-btn:hover,
+.notos-ai-config-btn.is-open {
+  background: var(--notos-surface-hover);
+  color: var(--notos-text);
+}
+
+.notos-ai-mode-badge {
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.notos-ai-mode-badge.is-plan {
+  color: var(--notos-accent);
+}
+
+.notos-ai-mode-badge.is-danger {
+  color: var(--notos-danger);
+}
+
+.notos-ai-config-popover {
+  min-width: 232px;
+  padding: 10px 12px;
+}
+
+.notos-ai-config-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.notos-ai-config-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.notos-ai-config-label {
+  font-size: 11.5px;
+  color: var(--notos-text-muted);
+}
+
+.notos-picker.notos-ai-select {
+  width: 100%;
+  height: 28px;
+  font-size: 12.5px;
+}
+
+.notos-ai-mode-menu .notos-select-item-desc {
+  white-space: normal;
+  line-height: 1.4;
+}
+
+/* 发送 / 停止按钮：克制的墨色圆形按钮 */
+.notos-ai-send-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--notos-text);
+  color: var(--notos-canvas);
+  cursor: pointer;
+  transition: opacity var(--notos-transition), transform var(--notos-transition), background-color var(--notos-transition);
+}
+
+.notos-ai-send-btn:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.notos-ai-send-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.notos-ai-send-btn:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.notos-ai-send-btn.is-stop {
+  background: var(--notos-surface-hover);
+  color: var(--notos-danger);
+}
+
+.notos-ai-send-btn.is-stop:hover {
+  opacity: 1;
+  background: color-mix(in srgb, var(--notos-danger) 14%, transparent);
+}
+
+/* ---------- 历史会话弹层 ---------- */
+.notos-ai-history {
+  width: 260px;
+  max-height: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.notos-ai-history-title {
+  padding: 0 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--notos-text-muted);
+}
+
+.notos-ai-history-empty {
+  padding: 16px 8px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--notos-text-muted);
+}
+
+.notos-ai-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  max-height: 310px;
+}
+
+.notos-ai-history-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: var(--notos-radius-sm);
+  padding: 2px 4px 2px 2px;
+  transition: background-color var(--notos-transition);
+}
+
+.notos-ai-history-item:hover {
+  background: var(--notos-surface-hover);
+}
+
+.notos-ai-history-item.is-active {
+  background: var(--notos-selected);
+}
+
+.notos-ai-history-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--notos-text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.notos-ai-history-icon {
+  flex: 0 0 auto;
+  margin-top: 3px;
+  color: var(--notos-text-muted);
+}
+
+.notos-ai-history-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.notos-ai-history-name {
+  font-size: 12.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notos-ai-history-meta {
+  font-size: 11.5px;
+  color: var(--notos-text-muted);
+}
+
+.notos-ai-history-del {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--notos-radius-sm);
+  background: transparent;
+  color: var(--notos-text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--notos-transition), color var(--notos-transition), background-color var(--notos-transition);
+}
+
+.notos-ai-history-item:hover .notos-ai-history-del,
+.notos-ai-history-item.is-active .notos-ai-history-del {
+  opacity: 0.78;
+}
+
+.notos-ai-history-del:hover {
+  opacity: 1 !important;
+  color: var(--notos-danger);
+  background: color-mix(in srgb, var(--notos-danger) 12%, transparent);
+}
+
+/* ---------- 设置页：AI 分区（合并 CLI 状态与权限模式） ---------- */
+.notos-ai-cli-row {
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.notos-ai-cli-lead {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.notos-ai-cli-control {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 640px) {
+  .notos-ai-cli-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .notos-ai-cli-control {
+    justify-content: flex-start;
+  }
+
+  .notos-ai-cli-control .notos-select.notos-settings-picker.notos-ai-perm-picker {
+    width: 100%;
+  }
+}
+
+.notos-agent-icon {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.notos-ai-cli-tile {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-surface-hover);
+  color: var(--notos-text-muted);
+}
+
+.notos-ai-cli-tile.is-installed {
+  color: var(--notos-text);
+}
+
+.notos-ai-cli-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.notos-ai-cli-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notos-ai-cli-name {
+  font-size: 13.5px;
+  font-weight: 550;
+  color: var(--notos-text);
+}
+
+.notos-ai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--notos-surface-hover);
+  color: var(--notos-text-muted);
+  font-size: 11.5px;
+}
+
+.notos-ai-badge.is-ok {
+  color: var(--notos-text);
+}
+
+.notos-ai-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--notos-text-muted) 45%, transparent);
+}
+
+.notos-ai-status-dot.is-ok {
+  background: var(--notos-callout-tip);
+}
+
+.notos-ai-cli-sub {
+  font-size: 12.5px;
+  color: var(--notos-text-muted);
+}
+
+.notos-ai-cli-path {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--notos-font-mono);
+  font-size: 11.5px;
+  color: var(--notos-text-muted);
+  opacity: 0.78;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notos-ai-perm-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- 行内 AI 改写浮层（对齐 BubbleToolbar / FindBar 磨砂材质） ---------- */
+.notos-ai-rewrite-layer {
+  position: fixed;
+  z-index: 60;
+  width: 340px;
+  max-width: calc(100vw - 16px);
+}
+
+.notos-ai-rewrite-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius);
+  background: color-mix(in srgb, var(--notos-canvas) 66%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: var(--notos-shadow);
+  color: var(--notos-text);
+  font-size: 12.5px;
+}
+
+.notos-ai-rewrite-card.is-running {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+.notos-ai-rewrite-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.notos-ai-rewrite-head > svg,
+.notos-ai-rewrite-spark {
+  flex: 0 0 auto;
+  color: var(--notos-text-muted);
+}
+
+.notos-ai-rewrite-title {
+  flex: 0 0 auto;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.notos-ai-diff-stats {
+  display: inline-flex;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 11.5px;
+}
+
+.notos-ai-rewrite-close {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: var(--notos-radius-sm);
+  background: transparent;
+  color: var(--notos-text-muted);
+  cursor: pointer;
+}
+
+.notos-ai-rewrite-close:hover {
+  background: var(--notos-surface-hover);
+  color: var(--notos-text);
+}
+
+.notos-ai-rewrite-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.notos-ai-rewrite-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--notos-border) 75%, transparent);
+  border-radius: var(--notos-radius-sm);
+  background: color-mix(in srgb, var(--notos-canvas) 75%, transparent);
+  color: var(--notos-text);
+  font-family: inherit;
+  font-size: 12.5px;
+  outline: none;
+}
+
+.notos-ai-rewrite-input:focus {
+  border-color: color-mix(in srgb, var(--notos-text-muted) 55%, var(--notos-border));
+}
+
+.notos-ai-rewrite-go {
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-text);
+  color: var(--notos-canvas);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity var(--notos-transition);
+}
+
+.notos-ai-rewrite-go:hover {
+  opacity: 0.88;
+}
+
+.notos-ai-rewrite-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.notos-ai-rewrite-chip {
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--notos-surface-hover) 70%, transparent);
+  color: var(--notos-text-muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background-color var(--notos-transition), color var(--notos-transition);
+}
+
+.notos-ai-rewrite-chip:hover {
+  background: var(--notos-surface-hover);
+  color: var(--notos-text);
+}
+
+.notos-ai-rewrite-running-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: var(--notos-text-muted);
+}
+
+.notos-ai-rewrite-cancel {
+  flex: 0 0 auto;
+  height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-surface-hover);
+  color: var(--notos-text);
+  font-family: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.notos-ai-rewrite-cancel:hover {
+  background: var(--notos-selected);
+}
+
+/* Diff 配色对齐 .notos-conflict-diff */
+.notos-ai-rewrite-diff {
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 8px 10px;
+  border-radius: var(--notos-radius-sm);
+  background: color-mix(in srgb, var(--notos-canvas) 82%, transparent);
+  font-size: 13.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.notos-ai-rewrite-diff .is-add {
+  background: color-mix(in srgb, var(--notos-selected) 60%, transparent);
+  color: var(--notos-text);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.notos-ai-rewrite-diff .is-remove {
+  background: color-mix(in srgb, var(--notos-danger) 14%, transparent);
+  color: color-mix(in srgb, var(--notos-text) 72%, var(--notos-danger));
+  text-decoration: line-through;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.notos-ai-rewrite-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.notos-ai-rewrite-hint {
+  font-size: 11.5px;
+  color: var(--notos-text-muted);
+}
+
+.notos-ai-rewrite-action-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.notos-ai-rewrite-action-btns .notos-btn {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+
+.notos-ai-rewrite-error-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--notos-danger);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.notos-ai-rewrite-error-row svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.notos-ai-rewrite-error-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  word-break: break-word;
+}
+
+/* ---------- 窄窗：悬浮磨砂抽屉（毛玻璃置于 ::before，且父级不建 Backdrop Root） ---------- */
+@keyframes notos-ai-drawer-in {
+  from {
+    opacity: 0;
+    right: -8px;
+  }
+  to {
+    opacity: 1;
+    right: 6px;
+  }
+}
+
+.notos-ai-scrim {
+  position: fixed;
+  top: var(--notos-titlebar-h);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  background: transparent;
+}
+
+.notos-app.is-narrow .notos-ai-panel {
+  position: fixed;
+  top: var(--notos-titlebar-h);
+  right: 6px;
+  bottom: 6px;
+  height: auto;
+  max-height: calc(100vh - var(--notos-titlebar-h) - 6px);
+  z-index: 46;
+  width: min(384px, calc(100vw - 12px));
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-window-radius);
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: var(--notos-shadow);
+  animation: notos-ai-drawer-in 180ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.notos-app.is-narrow .notos-ai-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--notos-canvas) 66%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
+  pointer-events: none;
+}
+
+.notos-app.is-narrow .notos-ai-header {
+  background: transparent;
+}
+
+.notos-app.is-narrow .notos-ai-composer {
+  background: transparent;
+}
+
+/* ---------- Phase A: 消息操作条 / @ 提及菜单 / 多轮微调 / 直连设置 ---------- */
+.notos-ai-msg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.notos-ai-msg-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border: 1px solid var(--notos-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--notos-text-muted);
+  font-size: 11px;
+  cursor: pointer;
+  transition: background var(--notos-transition), color var(--notos-transition);
+}
+
+.notos-ai-msg-action:hover {
+  background: var(--notos-surface-hover);
+  color: var(--notos-text);
+}
+
+.notos-ai-code-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.notos-ai-ctx-chip.is-mention {
+  gap: 4px;
+}
+
+.notos-ai-ctx-chip-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  margin-left: 1px;
+  cursor: pointer;
+  opacity: 0.72;
+}
+
+.notos-ai-ctx-chip-x:hover {
+  opacity: 1;
+}
+
+.notos-ai-mention-menu {
+  margin-bottom: 6px;
+  padding: 4px;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius);
+  background: color-mix(in srgb, var(--notos-canvas) 92%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: var(--notos-shadow);
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.notos-ai-mention-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--notos-text);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.notos-ai-mention-item.is-active,
+.notos-ai-mention-item:hover {
+  background: var(--notos-selected);
+}
+
+.notos-ai-mention-label {
+  flex: 0 1 auto;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notos-ai-mention-sub {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--notos-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
+}
+
+.notos-ai-mention-foot {
+  padding: 4px 8px 2px;
+  border-top: 1px solid var(--notos-border);
+  margin-top: 3px;
+  font-size: 10.5px;
+  color: var(--notos-text-muted);
+}
+
+.notos-ai-rewrite-diff.is-insert {
+  margin: 0;
+  font-family: var(--notos-font-mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+.notos-ai-rewrite-refine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 4px 6px 4px 10px;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-canvas);
+}
+
+.notos-ai-rewrite-refine-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--notos-accent);
+  color: #fff;
+  cursor: pointer;
+}
+
+.notos-ai-rewrite-refine-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.notos-ai-direct-pill {
+  font-size: 11.5px;
+  color: var(--notos-text-muted);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--notos-border);
+  background: var(--notos-surface);
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notos-ai-key-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.notos-ai-key-row .notos-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.notos-ai-model-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 16px 12px;
+}
+
+.notos-ai-model-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--notos-border);
+  border-radius: 999px;
+  background: var(--notos-surface);
+  color: var(--notos-text-muted);
+  font-size: 11px;
+  font-family: var(--notos-font-mono);
+  cursor: pointer;
+}
+
+.notos-ai-model-chip:hover,
+.notos-ai-model-chip.is-active {
+  border-color: var(--notos-accent);
+  color: var(--notos-accent);
+}

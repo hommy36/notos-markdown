@@ -1,0 +1,172 @@
+/* ---------- 动效 ---------- */
+
+@keyframes notos-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes notos-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes notos-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes notos-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 浮层 / 面板入场 */
+.notos-modal-backdrop {
+  animation: notos-fade-in 150ms ease-out both;
+}
+
+.notos-modal {
+  animation: notos-pop-in 180ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.notos-menu,
+.notos-slash {
+  animation: notos-pop-in 130ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.notos-popover {
+  animation: notos-pop-in 150ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.notos-bubble {
+  animation: notos-pop-in 110ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+/* 块手柄用 transform 定位，只做透明度过渡 */
+.notos-block-handle {
+  animation: notos-fade-in 120ms ease-out both;
+}
+
+.notos-drop-line {
+  animation: notos-fade-in 90ms ease-out both;
+}
+
+.notos-toast {
+  animation: notos-slide-up 200ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.notos-conflict-bar {
+  animation: notos-slide-down 180ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.notos-lightbox,
+.notos-toc,
+.notos-tree,
+.notos-outline,
+.notos-empty-card {
+  animation: notos-fade-in 180ms ease-out both;
+}
+
+/* 列表项悬停过渡 */
+.notos-tree-row,
+.notos-outline-item,
+.notos-toc-item,
+.notos-menu-item,
+.notos-slash-item,
+.notos-sidebar-tab,
+.notos-tab-close,
+.notos-link-btn,
+.notos-handle-btn,
+.notos-callout-toggle {
+  transition:
+    background-color var(--notos-transition),
+    color var(--notos-transition),
+    opacity var(--notos-transition);
+}
+
+/* 按钮按压反馈 */
+.notos-btn,
+.notos-icon-btn,
+.notos-seg-item,
+.notos-winbtn {
+  transition:
+    background-color var(--notos-transition),
+    color var(--notos-transition),
+    border-color var(--notos-transition),
+    transform var(--notos-transition);
+}
+
+.notos-btn:active:not(:disabled),
+.notos-icon-btn:active:not(:disabled),
+.notos-seg-item:active:not(:disabled),
+.notos-winbtn:active {
+  transform: scale(0.94);
+}
+
+/* 主题切换时主要表面的颜色交叉淡入 */
+@media (prefers-reduced-motion: no-preference) {
+  body,
+  .notos-app,
+  .notos-titlebar,
+  .notos-pane,
+  .notos-pane-header,
+  .notos-canvas,
+  .notos-tree-row,
+  .notos-outline-item,
+  .notos-menu,
+  .notos-popover,
+  .notos-modal,
+  .notos-toast,
+  .notos-bubble {
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      color 200ms ease;
+  }
+}
+
+/* 侧边栏：收放动画 + 悬浮/固定形态与主题色过渡（放在主题过渡规则之后，避免被覆盖） */
+.notos-sidebar {
+  transition:
+    width 220ms cubic-bezier(0.2, 0.7, 0.3, 1),
+    left 220ms cubic-bezier(0.2, 0.7, 0.3, 1),
+    bottom 220ms cubic-bezier(0.2, 0.7, 0.3, 1),
+    opacity 160ms ease,
+    border-color 200ms ease,
+    border-radius 200ms ease,
+    background-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+/* 尊重系统的"减少动态效果"设置 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 1ms !important;
+  }
+}

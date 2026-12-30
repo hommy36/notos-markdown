@@ -1,0 +1,59 @@
+[package]
+name = "notos"
+version = "0.1.0"
+description = "Notos - a modern Markdown editor and reader"
+authors = ["Notos"]
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "notos_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-window-state = "2"
+notify = "9"
+trash = "5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.23"
+uuid = { version = "1", features = ["v4"] }
+chrono = "0.4"
+rusqlite = { version = "0.40.2", features = ["bundled"] }
+pulldown-cmark = "=0.13.6"
+sha2 = "0.10.9"
+regex = "1.13.2"
+# AI 接入（外部 CLI Agent 协议适配）
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"] }
+futures-util = "0.3"
+parking_lot = "0.12"
+directories = "6"
+tracing = "0.1"
+
+# 仅 Windows：关闭 WebView2 浏览器保留快捷键需要直接操作 WebView2 设置（与 tauri 2.13 / wry 0.58 同版本）。
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows-core = "0.62"
+keyring = { version = "3", features = ["windows-native"] }
+
+# MSVC 的 /Z7 调试记录装不下 sqlite3.c 的长命令行（cl D8050），单独关掉该包的调试信息。
+[profile.dev.package.libsqlite3-sys]
+debug = false
+
+# ring 的 C 源码同样会被 -Z7 撑爆 MSVC 命令行（D8050）。
+[profile.dev.package.ring]
+debug = false
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

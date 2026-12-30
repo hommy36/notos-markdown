@@ -1,0 +1,34 @@
+[data-notos-theme="paper-light"] {
+  --notos-bg: #f4f2ee;
+  --notos-canvas: #fbfaf7;
+  --notos-surface: #f1efea;
+  --notos-surface-hover: #e8e5df;
+  --notos-border: #e0dcd4;
+  --notos-text: #22252b;
+  --notos-text-muted: #6f6a62;
+  --notos-accent: #4f6bed;
+  --notos-accent-soft: #e6eaff;
+  --notos-accent-text: #ffffff;
+  --notos-danger: #d2453d;
+  --notos-selection: #ded8cb;
+  --notos-selected: #e7e2d8;
+  --notos-selected-text: #22252b;
+  --notos-highlight: #f3e4b5;
+  --notos-check: #6f6a62;
+  --notos-code-bg: #f3f1ec;
+  --notos-code-text: #2b2f36;
+  --notos-quote: #8a8f98;
+  --notos-shadow: 0 10px 30px rgba(20, 22, 30, 0.14);
+  /* 亚克力外框上使用的半透明提亮 / 压暗（与背景亮度无关） */
+  --notos-chip: rgba(255, 255, 255, 0.5);
+  --notos-recess: rgba(0, 0, 0, 0.055);
+  --notos-callout-note: #4f6bed;
+  --notos-callout-tip: #2f9e6d;
+  --notos-callout-important: #8a5cf0;
+  --notos-callout-warning: #d98a1f;
+  --notos-callout-caution: #d2453d;
+  /* 欢迎页 logo 的蓝色渐变（浅色底用深一点的蓝） */
+  --notos-logo-a: #248ffe;
+  --notos-logo-b: #2860ed;
+  --notos-logo-c: #1e4dd7;
+}

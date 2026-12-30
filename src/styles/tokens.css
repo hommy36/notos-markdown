@@ -1,0 +1,36 @@
+:root {
+  --notos-font-sans: "Inter", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif;
+  --notos-font-serif: "Source Serif 4", "Source Serif", "Noto Serif SC", "Songti SC", Georgia, serif;
+  --notos-font-mono: "JetBrains Mono", "Cascadia Code", Consolas, "SFMono Mono", monospace;
+
+  --notos-radius-sm: 6px;
+  --notos-radius: 9px;
+  --notos-radius-lg: 14px;
+  /* 窗口自身的圆角（Win11 标准圆角，实测约 12 物理像素）；主内容区卡片用同一半径 */
+  --notos-window-radius: 6px;
+
+  --notos-titlebar-h: 42px;
+  --notos-sidebar-w: 252px;
+  --notos-transition: 140ms cubic-bezier(0.2, 0.7, 0.3, 1);
+
+  /* 代码块内嵌 CodeMirror 的语法高亮色（默认按深色，浅色方案在下方覆盖） */
+  --notos-syn-keyword: #ff7b72;
+  --notos-syn-string: #a5d6ff;
+  --notos-syn-number: #79c0ff;
+  --notos-syn-comment: #8b949e;
+  --notos-syn-type: #ffa657;
+  --notos-syn-function: #d2a8ff;
+  --notos-syn-property: #79c0ff;
+  --notos-syn-tag: #7ee787;
+}
+
+:root[data-notos-scheme='light'] {
+  --notos-syn-keyword: #cf222e;
+  --notos-syn-string: #0a3069;
+  --notos-syn-number: #0550ae;
+  --notos-syn-comment: #6e7781;
+  --notos-syn-type: #953800;
+  --notos-syn-function: #8250df;
+  --notos-syn-property: #0550ae;
+  --notos-syn-tag: #116329;
+}

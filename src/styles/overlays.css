@@ -1,0 +1,496 @@
+/* ---------- 冲突提示条 ---------- */
+.notos-conflict-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  background: var(--notos-selected);
+  border-bottom: 1px solid var(--notos-border);
+  font-size: 12.5px;
+}
+
+.notos-conflict-text {
+  color: var(--notos-text);
+}
+
+.notos-conflict-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* ---------- 气泡 / 斜杠菜单 / 块手柄 ---------- */
+.notos-bubble {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--notos-radius);
+  background: var(--notos-canvas);
+  border: 1px solid var(--notos-border);
+  box-shadow: var(--notos-shadow);
+}
+
+.notos-export-menu {
+  min-width: 150px;
+}
+
+.notos-slash {
+  position: fixed;
+  z-index: 45;
+  width: 240px;
+  max-height: 260px;
+  overflow: auto;
+  padding: 4px;
+  border-radius: var(--notos-radius);
+  background: var(--notos-canvas);
+  border: 1px solid var(--notos-border);
+  box-shadow: var(--notos-shadow);
+}
+
+.notos-slash-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--notos-radius-sm);
+  background: transparent;
+  color: var(--notos-text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.notos-slash-item.is-active {
+  background: var(--notos-selected);
+  color: var(--notos-selected-text);
+}
+
+.notos-block-handle {
+  position: fixed;
+  z-index: 30;
+  display: flex;
+  gap: 2px;
+  transform: translateX(-48px);
+  opacity: 0.75;
+}
+
+.notos-handle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--notos-text-muted);
+  cursor: grab;
+}
+
+.notos-handle-btn:hover {
+  background: var(--notos-surface-hover);
+  color: var(--notos-text);
+}
+
+.notos-drop-line {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--notos-accent);
+  z-index: 35;
+  pointer-events: none;
+}
+
+/* ---------- 弹层 ---------- */
+.notos-menu {
+  position: fixed;
+  /* 高于 CodeMirror 粘性面板（.cm-panels z-index: 300）与模态框遮罩（80），
+     避免源码模式 / 代码块搜索面板里的输入框右键菜单被面板遮挡或藏在弹窗后面 */
+  z-index: 400;
+  min-width: 180px;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  padding: 4px;
+  border-radius: var(--notos-radius);
+  background: var(--notos-canvas);
+  border: 1px solid var(--notos-border);
+  box-shadow: var(--notos-shadow);
+}
+
+.notos-menu-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--notos-radius-sm);
+  background: transparent;
+  color: var(--notos-text);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.notos-menu-item:hover:not(:disabled) {
+  background: var(--notos-surface-hover);
+}
+
+.notos-menu-item.is-danger {
+  color: var(--notos-danger);
+}
+
+.notos-menu-item.has-separator {
+  margin-top: 4px;
+  border-top: 1px solid var(--notos-border);
+  padding-top: 8px;
+}
+
+.notos-menu-item:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.notos-menu-entry {
+  position: relative;
+}
+
+.notos-menu-entry > .notos-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.notos-menu-submenu > .notos-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notos-menu-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  color: var(--notos-accent);
+}
+
+.notos-menu-item.is-checked {
+  font-weight: 500;
+}
+
+.notos-menu-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+
+.notos-menu-caret {
+  flex: 0 0 auto;
+  color: var(--notos-text-muted);
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* 子菜单单独 portal 到 body（fixed 定位由行内 left/top 给出）：
+   嵌套在带 backdrop-filter 的主菜单里时，Chromium 下子级的 backdrop-filter 取不到页面背景 */
+.notos-menu-submenu {
+  position: fixed;
+  min-width: 170px;
+  z-index: 401;
+}
+
+.notos-popover-anchor {
+  position: relative;
+}
+
+.notos-popover {
+  position: absolute;
+  top: 34px;
+  z-index: 50;
+  min-width: 220px;
+  padding: 10px;
+  border-radius: var(--notos-radius);
+  background: var(--notos-canvas);
+  border: 1px solid var(--notos-border);
+  box-shadow: var(--notos-shadow);
+}
+
+.notos-popover.is-right {
+  right: 0;
+}
+
+.notos-popover.is-left {
+  left: 0;
+}
+
+.notos-popover.is-up {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.notos-prefs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.notos-pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--notos-text-muted);
+}
+
+.notos-select,
+.notos-input {
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-canvas);
+  color: var(--notos-text);
+  font-size: 12.5px;
+}
+
+.notos-input {
+  width: 100%;
+}
+
+/* ---------- 自绘下拉选择器（替代原生 select） ---------- */
+.notos-picker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  height: 28px;
+  padding: 0 7px 0 9px;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-canvas);
+  color: var(--notos-text);
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  transition: background var(--notos-transition), border-color var(--notos-transition), color var(--notos-transition);
+}
+
+.notos-picker:hover:not(:disabled) {
+  background: var(--notos-surface-hover);
+}
+
+.notos-picker:focus-visible,
+.notos-picker.is-open {
+  border-color: color-mix(in srgb, var(--notos-accent) 55%, var(--notos-border));
+}
+
+.notos-picker:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.notos-picker-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.notos-picker-icon {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.notos-picker-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notos-picker-caret {
+  flex: 0 0 auto;
+  color: var(--notos-text-muted);
+  opacity: 0.85;
+  transition: transform var(--notos-transition), opacity var(--notos-transition);
+}
+
+.notos-picker.is-open .notos-picker-caret {
+  transform: rotate(180deg);
+  opacity: 1;
+}
+
+.notos-picker-dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+/* 下拉弹层：portal 到 body，沿用 .notos-menu 的磨砂浮层 */
+.notos-select-menu {
+  min-width: 0;
+  max-width: min(320px, calc(100vw - 16px));
+  max-height: min(300px, calc(100vh - 16px));
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.notos-select-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--notos-radius-sm);
+  background: transparent;
+  color: var(--notos-text);
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+.notos-select-item.is-active,
+.notos-select-item:hover:not(:disabled) {
+  background: var(--notos-surface-hover);
+}
+
+.notos-select-item.is-selected {
+  font-weight: 550;
+}
+
+.notos-select-item.is-warning {
+  color: var(--notos-callout-warning);
+}
+
+.notos-select-item:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.notos-select-item-icon {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.notos-select-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.notos-select-item-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notos-select-item-desc {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--notos-text-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.notos-select-item-hint {
+  flex: 0 0 auto;
+  color: var(--notos-text-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.notos-select-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 14px;
+  width: 14px;
+  color: var(--notos-accent);
+}
+
+.notos-select-item.is-warning .notos-select-check {
+  color: var(--notos-callout-warning);
+}
+
+.notos-pref-row.is-stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.notos-pref-row > span {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.notos-pref-row .notos-range {
+  flex: 0 1 auto;
+  width: 150px;
+  min-width: 0;
+}
+
+.notos-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 12, 16, 0.45);
+}
+
+.notos-modal {
+  width: min(420px, calc(100vw - 48px));
+  padding: 20px;
+  border-radius: var(--notos-radius-lg);
+  background: var(--notos-canvas);
+  border: 1px solid var(--notos-border);
+  box-shadow: var(--notos-shadow);
+}
+
+.notos-modal-title {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.notos-modal-message {
+  margin: 0 0 18px;
+  font-size: 13px;
+  color: var(--notos-text-muted);
+  line-height: 1.6;
+}
+
+.notos-modal-input {
+  height: 34px;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+

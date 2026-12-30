@@ -1,0 +1,1227 @@
+/* ---------- 自研节点视图：代码块 / 公式 / Mermaid / Callout / 图片 / frontmatter / raw / 灯箱 ---------- */
+
+/* ===== 节点视图内嵌编辑控件 =====
+   ProseMirror 选中整块节点时会给编辑器根加 .ProseMirror-hideselection，并用
+   `.ProseMirror-hideselection *` 把所有后代的 caret-color 与 ::selection 背景设为透明；
+   节点视图内嵌的真实输入控件（代码块 CodeMirror、公式 / Mermaid / frontmatter 编辑框、
+   图片描述与 Callout 标题输入框）也会被波及，导致看不到光标和选区。
+   这里恢复为正文样式，优先级高于 .ProseMirror-hideselection *。
+   注意：CodeMirror 的光标可能落在语法高亮 / 括号匹配的子 span 内，必须覆盖 .cm-editor 全部后代，
+   只写到 .cm-content / .cm-line 会让 token span 里的光标继续透明。 */
+.ProseMirror-hideselection .cm-editor,
+.ProseMirror-hideselection .cm-editor *,
+.ProseMirror-hideselection textarea,
+.ProseMirror-hideselection input,
+.ProseMirror-hideselection [contenteditable='true'],
+.ProseMirror-hideselection [contenteditable='true'] * {
+  caret-color: var(--notos-text);
+}
+
+.ProseMirror-hideselection .cm-editor *::selection,
+.ProseMirror-hideselection textarea::selection,
+.ProseMirror-hideselection input::selection,
+.ProseMirror-hideselection [contenteditable='true'] *::selection {
+  background: var(--notos-selection);
+}
+
+/* 节点处于编辑态时取消 ProseMirror 选中节点的外框：外框挂在 react-renderer 包装层，
+   会和节点自身边框 / 内嵌编辑框形成两层框嵌套，只保留编辑控件自身的一层框 */
+.notos-prose .ProseMirror-selectednode:has(
+  .notos-code-block[data-editing='1'],
+  .notos-math-inline[data-notos-editing='true'],
+  .notos-math-edit,
+  textarea:focus,
+  input:focus,
+  .cm-editor.cm-focused
+) {
+  outline: none;
+}
+
+/* ===== 代码块 ===== */
+.notos-prose .notos-code-block {
+  position: relative;
+  margin: 1em 0;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius);
+  background: var(--notos-code-bg);
+  transition:
+    border-color var(--notos-transition),
+    box-shadow var(--notos-transition);
+}
+
+/* 编辑态与公式输入框一致：强调色边框 + 3px 柔和聚焦环。
+   不再用 overflow: hidden，避免补全弹层 / 搜索面板被卡片边缘裁切 */
+.notos-prose .notos-code-block[data-editing='1'] {
+  border-color: var(--notos-accent);
+  box-shadow: 0 0 0 3px var(--notos-accent-soft);
+}
+
+.notos-code-block-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--notos-border);
+  border-radius: calc(var(--notos-radius) - 1px) calc(var(--notos-radius) - 1px) 0 0;
+  background: color-mix(in srgb, var(--notos-surface) 70%, transparent);
+  color: var(--notos-text-muted);
+  font-size: 12px;
+  user-select: none;
+}
+
+/* 代码块 / Mermaid / frontmatter 编辑态快捷键提示：窄容器下允许换行而不是被截成「Ctrl...」 */
+.notos-code-hint,
+.notos-edit-hint {
+  margin-right: auto;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--notos-text-muted);
+  opacity: 0.85;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.notos-code-lang,
+.notos-code-copy {
+  flex: none;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-canvas);
+  color: var(--notos-text-muted);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background var(--notos-transition), color var(--notos-transition);
+}
+
+.notos-code-lang {
+  gap: 4px;
+  min-width: 72px;
+  font-family: var(--notos-font-mono);
+  justify-content: space-between;
+}
+
+.notos-code-lang .notos-picker-caret {
+  color: inherit;
+  opacity: 0.7;
+}
+
+.notos-code-lang:hover,
+.notos-code-copy:hover {
+  background: var(--notos-surface-hover);
+  color: var(--notos-text);
+}
+
+.notos-code-render {
+  padding: 12px 14px;
+  overflow-x: auto;
+}
+
+.notos-prose .notos-code-render pre {
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.notos-code-render .shiki {
+  background: transparent !important;
+}
+
+/* 编辑态：内嵌 CodeMirror（实时语法高亮）。颜色 / 字体 / 内边距主要来自 theme.ts，这里只定容器 */
+.notos-code-cm {
+  border-radius: 0 0 calc(var(--notos-radius) - 1px) calc(var(--notos-radius) - 1px);
+  background: var(--notos-canvas);
+}
+
+.notos-code-cm .cm-editor {
+  min-height: 120px;
+}
+
+/* ProseMirror 真实内容节点：只用于选区映射，视觉上隐藏（高亮结果由 .notos-code-render 呈现） */
+.notos-code-source {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: pre;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ===== 公式 ===== */
+.notos-prose .notos-math-block {
+  display: block;
+  margin: 1em 0;
+  padding: 14px 16px;
+  border-radius: var(--notos-radius);
+  background: var(--notos-surface);
+  overflow-x: auto;
+  text-align: center;
+}
+
+.notos-math-block .notos-math-render {
+  display: block;
+}
+
+.notos-prose .notos-math-inline {
+  display: inline-block;
+  margin: 0;
+  padding: 0 2px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color var(--notos-transition);
+}
+
+.notos-prose .notos-math-inline:hover {
+  background: var(--notos-selected);
+}
+
+.notos-math-render {
+  max-width: 100%;
+}
+
+.notos-math-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.notos-math-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px dashed var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-canvas);
+  overflow-x: auto;
+}
+
+.notos-math-preview[data-empty='true'] {
+  color: var(--notos-text-muted);
+}
+
+.notos-math-preview-hint {
+  font-size: 12px;
+  color: var(--notos-text-muted);
+}
+
+.notos-math-editor {
+  display: block;
+  width: 100%;
+  min-height: 76px;
+  padding: 10px 12px;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  outline: none;
+  resize: vertical;
+  background: var(--notos-canvas);
+  color: var(--notos-code-text);
+  font-family: var(--notos-font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+/* 块级公式源码编辑框：语法高亮层与透明 textarea 完全重叠，随输入同步滚动 */
+.notos-math-input-wrap {
+  position: relative;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-canvas);
+  transition:
+    border-color var(--notos-transition),
+    box-shadow var(--notos-transition);
+}
+
+.notos-math-input-wrap:focus-within {
+  border-color: var(--notos-accent);
+  box-shadow: 0 0 0 3px var(--notos-accent-soft);
+}
+
+.notos-prose pre.notos-math-highlight,
+.notos-math-input-wrap .notos-math-editor {
+  margin: 0;
+  padding: 10px 12px;
+  font-family: var(--notos-font-mono);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.6;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  tab-size: 2;
+}
+
+/* 提高优先级压过全局 .notos-prose pre（外边距 / 内边距 / 字号 / 换行规则都要一致） */
+.notos-prose pre.notos-math-highlight {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--notos-code-text);
+  font-family: var(--notos-font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  pointer-events: none;
+}
+
+.notos-math-input-wrap .notos-math-editor {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  min-height: 76px;
+  overflow-y: auto;
+  border: 0;
+  border-radius: inherit;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--notos-text);
+  -webkit-text-fill-color: transparent;
+}
+
+.notos-math-input-wrap .notos-math-editor::placeholder {
+  color: var(--notos-text-muted);
+  -webkit-text-fill-color: var(--notos-text-muted);
+  opacity: 1;
+}
+
+.notos-math-input-wrap .notos-math-editor::selection {
+  background: color-mix(in srgb, var(--notos-accent) 34%, transparent);
+}
+
+.notos-latex-command {
+  color: var(--notos-syn-function);
+}
+
+.notos-latex-brace {
+  color: var(--notos-syn-tag);
+}
+
+.notos-latex-number {
+  color: var(--notos-syn-number);
+}
+
+.notos-latex-comment {
+  color: var(--notos-syn-comment);
+  font-style: italic;
+}
+
+.notos-latex-operator {
+  color: var(--notos-syn-keyword);
+}
+
+.notos-math-preview[data-error='true'] {
+  border-color: color-mix(in srgb, var(--notos-danger) 55%, var(--notos-border));
+}
+
+.notos-math-error,
+.notos-mermaid-error {
+  padding: 2px 4px;
+  color: var(--notos-danger);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* LaTeX 命令补全弹层（portal 到 body，fixed 定位） */
+.notos-latex-complete {
+  position: fixed;
+  z-index: 395;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 268px;
+  max-height: 232px;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: color-mix(in srgb, var(--notos-canvas) 88%, transparent);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: var(--notos-shadow);
+}
+
+.notos-latex-complete-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--notos-text);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.notos-latex-complete-item.is-active,
+.notos-latex-complete-item:hover {
+  background: var(--notos-surface-hover);
+}
+
+.notos-latex-complete-name {
+  color: var(--notos-accent);
+  font-family: var(--notos-font-mono);
+  font-size: 12.5px;
+  white-space: pre;
+}
+
+.notos-latex-complete-detail {
+  overflow: hidden;
+  color: var(--notos-text-muted);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 块级公式编辑面板：常用 LaTeX 符号按组陈列，点击插入到光标处（不抢走 textarea 焦点）；
+   可折叠，折叠状态记在设置里；折叠后只剩一行标题，不占高度 */
+.notos-math-symbols {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-surface);
+}
+
+.notos-math-symbols.is-collapsed {
+  gap: 0;
+  padding: 4px 8px;
+}
+
+.notos-math-symbols-toggle {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  height: 20px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--notos-text-muted);
+  font-size: 11.5px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--notos-transition);
+}
+
+.notos-math-symbols-toggle:hover {
+  color: var(--notos-text);
+}
+
+.notos-math-symbols-arrow {
+  display: inline-block;
+  width: 10px;
+  font-size: 10px;
+  line-height: 1;
+  text-align: center;
+}
+
+.notos-math-symbol-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.notos-math-symbol-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.notos-math-symbol-group-name {
+  flex: 0 0 auto;
+  width: 52px;
+  font-size: 11px;
+  color: var(--notos-text-muted);
+  text-align: left;
+}
+
+.notos-math-symbol-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.notos-math-symbol {
+  min-width: 26px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-canvas);
+  color: var(--notos-text);
+  font-family: var(--notos-font-mono);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background var(--notos-transition),
+    border-color var(--notos-transition),
+    color var(--notos-transition);
+}
+
+.notos-math-symbol:hover {
+  background: var(--notos-selected);
+  border-color: var(--notos-accent);
+  color: var(--notos-accent);
+}
+
+/* 行内公式编辑态：单行、随内容伸缩，点击后不再撑高行高 */
+.notos-math-inline-edit {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  max-width: 100%;
+}
+
+.notos-math-inline-mirror {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  padding: 0 6px;
+  font-family: var(--notos-font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre;
+  pointer-events: none;
+}
+
+.notos-math-editor-inline {
+  display: block;
+  width: auto;
+  min-width: 40px;
+  min-height: 0;
+  height: auto;
+  padding: 1px 6px;
+  border: 1px solid var(--notos-text-muted);
+  border-radius: var(--notos-radius-sm);
+  box-shadow: 0 0 0 3px var(--notos-selected);
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  white-space: pre;
+  background: var(--notos-canvas);
+  color: var(--notos-code-text);
+  font-family: var(--notos-font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+/* 行内公式编辑时不再叠加悬停底色，只保留编辑框自身的一层边框与聚焦描边
+   （外层选中框的取消见文件顶部「节点视图内嵌编辑控件」通用规则） */
+.notos-prose .notos-math-inline[data-notos-editing='true'],
+.notos-prose .notos-math-inline[data-notos-editing='true']:hover {
+  background: transparent;
+}
+
+/* ===== Mermaid ===== */
+.notos-prose .notos-mermaid {
+  margin: 1em 0;
+  padding: 10px 12px 12px;
+  border-radius: var(--notos-radius);
+  background: var(--notos-surface);
+  overflow-x: auto;
+}
+
+.notos-mermaid-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-bottom: 8px;
+}
+
+.notos-mermaid-toolbar button {
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-canvas);
+  color: var(--notos-text-muted);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background var(--notos-transition), color var(--notos-transition);
+}
+
+.notos-mermaid-toolbar button:hover:not(:disabled) {
+  background: var(--notos-surface-hover);
+  color: var(--notos-text);
+}
+
+.notos-mermaid-toolbar button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.notos-prose .notos-mermaid-source pre {
+  margin: 0 0 8px;
+}
+
+/* 编辑态源码面板：与公式源码输入框同款边框 + 聚焦描边 */
+.notos-mermaid-cm {
+  margin: 0 0 8px;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-canvas);
+  transition:
+    border-color var(--notos-transition),
+    box-shadow var(--notos-transition);
+}
+
+.notos-mermaid-cm:focus-within {
+  border-color: var(--notos-accent);
+  box-shadow: 0 0 0 3px var(--notos-accent-soft);
+}
+
+.notos-mermaid-cm .cm-editor {
+  min-height: 120px;
+}
+
+.notos-prose .notos-mermaid-cm .cm-content {
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+.notos-mermaid-preview[data-empty='true'] {
+  min-height: 40px;
+  align-items: center;
+  color: var(--notos-text-muted);
+}
+
+.notos-mermaid-preview-hint {
+  font-size: 12px;
+  color: var(--notos-text-muted);
+}
+
+.notos-mermaid-preview {
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+}
+
+.notos-mermaid-preview svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.notos-mermaid[data-notos-pending="1"] .notos-mermaid-preview {
+  min-height: 40px;
+  opacity: 0.4;
+}
+
+/* ===== Callout ===== */
+.notos-prose [data-notos-node="callout"] {
+  --notos-callout-color: var(--notos-callout-note);
+  border-left-color: var(--notos-callout-color);
+  background: color-mix(in srgb, var(--notos-callout-color) 10%, transparent);
+}
+
+.notos-prose [data-notos-node="callout"].notos-callout-tip {
+  --notos-callout-color: var(--notos-callout-tip);
+}
+
+.notos-prose [data-notos-node="callout"].notos-callout-important {
+  --notos-callout-color: var(--notos-callout-important);
+}
+
+.notos-prose [data-notos-node="callout"].notos-callout-warning {
+  --notos-callout-color: var(--notos-callout-warning);
+}
+
+.notos-prose [data-notos-node="callout"].notos-callout-caution {
+  --notos-callout-color: var(--notos-callout-caution);
+}
+
+.notos-callout-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  color: var(--notos-callout-color, var(--notos-callout-note));
+}
+
+.notos-callout-toggle {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.notos-callout-toggle:hover {
+  background: color-mix(in srgb, var(--notos-callout-color, var(--notos-callout-note)) 16%, transparent);
+}
+
+.notos-callout-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+}
+
+span.notos-callout-title {
+  cursor: default;
+}
+
+.notos-callout-body > *:first-child {
+  margin-top: 0;
+}
+
+.notos-callout-body > *:last-child {
+  margin-bottom: 0;
+}
+
+/* ===== rawBlock ===== */
+.notos-raw-hint {
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--notos-text-muted);
+}
+
+.notos-prose .notos-raw-block pre {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  white-space: pre-wrap;
+}
+
+.notos-raw-readonly {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--notos-text-muted);
+  opacity: 0.8;
+}
+
+/* ===== frontmatter ===== */
+.notos-frontmatter-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notos-frontmatter-header button {
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-canvas);
+  color: var(--notos-text-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.notos-frontmatter-summary {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notos-frontmatter-body {
+  margin-top: 8px;
+}
+
+.notos-frontmatter-entries {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 8px;
+}
+
+.notos-frontmatter-entry {
+  display: flex;
+  gap: 8px;
+}
+
+.notos-frontmatter-entry dt {
+  font-weight: 600;
+  color: var(--notos-text);
+}
+
+.notos-frontmatter-entry dd {
+  margin: 0;
+}
+
+/* 展开后的 YAML 编辑面板：与公式 / 代码块编辑态同样的聚焦描边 */
+.notos-frontmatter-cm {
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-canvas);
+  transition:
+    border-color var(--notos-transition),
+    box-shadow var(--notos-transition);
+}
+
+.notos-frontmatter-cm:focus-within {
+  border-color: var(--notos-accent);
+  box-shadow: 0 0 0 3px var(--notos-accent-soft);
+}
+
+.notos-frontmatter-cm .cm-editor {
+  min-height: 96px;
+}
+
+.notos-prose .notos-frontmatter-cm .cm-content {
+  padding: 8px 10px;
+  font-size: 12.5px;
+}
+
+/* ===== 图片 ===== */
+.notos-prose .notos-image {
+  margin: 1em 0;
+  text-align: center;
+}
+
+.notos-image img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--notos-radius-sm);
+}
+
+.notos-image-alt {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin: 6px auto 0;
+  padding: 2px 6px;
+  border: 1px dashed transparent;
+  border-radius: var(--notos-radius-sm);
+  background: transparent;
+  color: var(--notos-text-muted);
+  font-size: 12px;
+  text-align: center;
+  outline: none;
+}
+
+.notos-image-alt:focus {
+  border-color: var(--notos-border);
+  background: var(--notos-canvas);
+}
+
+/* 行内图片：随正文流动，覆盖 [data-notos-node] 的块级外边距 */
+.notos-prose .notos-image-inline {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0;
+  vertical-align: middle;
+}
+
+.notos-image-inline img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--notos-radius-sm);
+}
+
+.notos-image-inline-edit {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  z-index: 20;
+  display: block;
+  transform: translateX(-50%);
+  padding: 4px 6px;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-surface);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+}
+
+.notos-image-inline-alt {
+  width: 180px;
+  max-width: 40vw;
+  padding: 2px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--notos-text);
+  font-size: 12px;
+  text-align: center;
+  outline: none;
+}
+
+/* ===== 原始 HTML ===== */
+.notos-prose .notos-html-block {
+  margin: 1em 0;
+}
+
+.notos-html-block > *:first-child {
+  margin-top: 0;
+}
+
+.notos-html-block > *:last-child {
+  margin-bottom: 0;
+}
+
+/* ===== wikilink / tag 悬停 ===== */
+.notos-prose [data-notos-node="wikilink"]:hover,
+.notos-prose [data-notos-node="tag"]:hover {
+  background: color-mix(in srgb, var(--notos-text-muted) 20%, transparent);
+}
+
+/* ===== 灯箱 ===== */
+.notos-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background: rgba(12, 14, 18, 0.82);
+  backdrop-filter: blur(6px);
+}
+
+.notos-lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 10px 14px;
+  color: #f4f5f7;
+}
+
+.notos-lightbox-bar .notos-icon-btn {
+  color: #f4f5f7;
+}
+
+.notos-lightbox-count {
+  margin-right: auto;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.notos-lightbox-stage {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 16px;
+}
+
+.notos-lightbox-image {
+  max-width: 92vw;
+  max-height: 84vh;
+  object-fit: contain;
+  transition: transform var(--notos-transition);
+}
+
+.notos-lightbox-svg svg {
+  max-width: 92vw;
+  max-height: 84vh;
+}
+
+.notos-lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.notos-lightbox-nav.is-prev {
+  left: 18px;
+}
+
+.notos-lightbox-nav.is-next {
+  right: 18px;
+}
+
+.notos-lightbox-nav:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+/* ===== 行内 HTML 注释 ===== */
+.notos-prose .notos-html-comment {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 240px;
+  margin: 0 2px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--notos-text-muted) 12%, transparent);
+  color: var(--notos-text-muted);
+  font-size: 11.5px;
+  line-height: 1.6;
+  vertical-align: baseline;
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--notos-transition), color var(--notos-transition);
+}
+
+.notos-prose .notos-html-comment:hover {
+  background: color-mix(in srgb, var(--notos-text-muted) 20%, transparent);
+  color: var(--notos-text);
+}
+
+.notos-html-comment-mark {
+  opacity: 0.55;
+  font-family: var(--notos-font-mono);
+  font-size: 10px;
+}
+
+.notos-html-comment-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 160px;
+}
+
+.notos-prose .notos-html-comment[data-empty='true'] .notos-html-comment-text {
+  font-style: italic;
+  opacity: 0.7;
+}
+
+/* 阅读模式：注释完全隐藏 */
+.notos-editor.is-reader .notos-html-comment {
+  display: none !important;
+}
+
+/* ===== GFM 脚注 ===== */
+.notos-prose .notos-footnote-ref {
+  margin: 0 1px;
+  color: var(--notos-accent);
+  font-size: 10.5px;
+  font-weight: 600;
+  vertical-align: super;
+  line-height: 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.notos-prose .notos-footnote-ref:hover {
+  text-decoration: underline;
+}
+
+.notos-prose .notos-footnote-def {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 6px 10px 6px 8px;
+  border-left: 2px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: color-mix(in srgb, var(--notos-surface) 60%, transparent);
+  color: var(--notos-text-muted);
+  font-size: 12.5px;
+}
+
+.notos-footnote-def-badge {
+  flex: 0 0 auto;
+  /* 抬到块手柄（position: fixed; z-index: 30）之上：窄窗口下块手柄会被钳到画布左缘，
+     正好压住徽标，导致「回到引用位置」点不到 */
+  position: relative;
+  z-index: 40;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  padding: 0;
+  border: 1px solid var(--notos-border);
+  border-radius: 50%;
+  background: var(--notos-canvas);
+  color: var(--notos-text-muted);
+  font-size: 10.5px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--notos-transition), border-color var(--notos-transition);
+}
+
+.notos-footnote-def-badge:hover {
+  color: var(--notos-accent);
+  border-color: var(--notos-accent);
+}
+
+.notos-footnote-def-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.notos-footnote-def-body > :first-child {
+  margin-top: 0;
+}
+
+.notos-footnote-def-body > :last-child {
+  margin-bottom: 0;
+}
+
+/* ===== 表格边缘手柄（行右缘 / 列下缘） ===== */
+.notos-prose .tableWrapper td,
+.notos-prose .tableWrapper th {
+  position: relative;
+}
+
+.notos-table-edge {
+  position: absolute;
+  z-index: 3;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--notos-text-muted) 55%, transparent);
+  opacity: 0.55;
+  transition: opacity var(--notos-transition), background var(--notos-transition);
+}
+
+.notos-table-edge:hover {
+  opacity: 1;
+  background: var(--notos-accent);
+}
+
+.notos-table-edge.is-row {
+  top: 50%;
+  right: 1px;
+  width: 8px;
+  height: 12px;
+  margin-top: -6px;
+  cursor: row-resize;
+}
+
+.notos-table-edge.is-column {
+  bottom: 1px;
+  left: 50%;
+  width: 12px;
+  height: 8px;
+  margin-left: -6px;
+  cursor: col-resize;
+}
+
+/* 阅读模式不显示手柄 */
+.notos-editor.is-reader .notos-table-edge {
+  display: none;
+}
+
+/* 拖动中的预览条 */
+.notos-table-edge-preview {
+  position: fixed;
+  z-index: 70;
+  display: none;
+  border-radius: 2px;
+  background: var(--notos-accent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--notos-accent) 55%, transparent);
+  pointer-events: none;
+}
+
+.notos-table-edge-preview[data-action='delete'] {
+  background: var(--notos-danger);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--notos-danger) 55%, transparent);
+}
+
+body.notos-table-edge-dragging {
+  user-select: none;
+}
+
+/* ===== TOC（[TOC] 自动目录） ===== */
+.notos-prose .notos-toc-block {
+  margin: 1.25em 0;
+  padding: 12px 14px;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius);
+  background: color-mix(in srgb, var(--notos-surface) 55%, transparent);
+}
+
+.notos-prose .notos-toc-title {
+  margin-bottom: 8px;
+  color: var(--notos-text-muted);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  user-select: none;
+}
+
+.notos-prose .notos-toc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.notos-prose .notos-toc-entry {
+  display: block;
+  width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--notos-radius-sm);
+  background: transparent;
+  color: var(--notos-text);
+  font: inherit;
+  font-size: 0.95em;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background var(--notos-transition), color var(--notos-transition);
+}
+
+.notos-prose .notos-toc-entry[data-level='1'] {
+  font-weight: 650;
+}
+
+.notos-prose .notos-toc-entry[data-level='2'] {
+  font-weight: 550;
+}
+
+.notos-prose .notos-toc-entry:hover {
+  background: var(--notos-surface-hover);
+}
+
+.notos-prose .notos-toc-entry:focus-visible {
+  outline: 2px solid var(--notos-accent);
+  outline-offset: -2px;
+}
+
+.notos-prose .notos-toc-empty {
+  padding: 4px 8px;
+  color: var(--notos-text-muted);
+  font-size: 0.9em;
+}

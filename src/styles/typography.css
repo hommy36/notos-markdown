@@ -1,0 +1,462 @@
+/* ---------- 正文排版（编辑器 / 阅读器 / 导出共用） ---------- */
+.notos-prose {
+  max-width: 780px;
+  margin: 0 auto;
+  color: var(--notos-text);
+  font-family: var(--notos-font-sans);
+  font-size: 15.5px;
+  line-height: 1.72;
+  word-wrap: break-word;
+}
+
+.notos-editor.is-reader .notos-prose,
+.notos-prose.notos-reader {
+  max-width: var(--notos-reader-width, 760px);
+  font-size: var(--notos-reader-font-size, 17px);
+  line-height: var(--notos-reader-line-height, 1.75);
+}
+
+.notos-editor.is-serif .notos-prose,
+.notos-prose.notos-reader.is-serif {
+  font-family: var(--notos-font-serif);
+}
+
+.notos-prose:focus,
+.notos-prose:focus-visible,
+.notos-prose .ProseMirror:focus {
+  outline: none;
+}
+
+.notos-prose > *:first-child {
+  margin-top: 0;
+}
+
+.notos-prose h1,
+.notos-prose h2,
+.notos-prose h3,
+.notos-prose h4,
+.notos-prose h5,
+.notos-prose h6 {
+  margin: 1.6em 0 0.6em;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.notos-prose h1 {
+  font-size: 1.9em;
+}
+
+.notos-prose h2 {
+  font-size: 1.55em;
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid var(--notos-border);
+}
+
+.notos-prose h3 {
+  font-size: 1.3em;
+}
+
+.notos-prose h4 {
+  font-size: 1.12em;
+}
+
+/* 视图层标题自动编号（纯 CSS Counters，不改动 Markdown 源码） */
+.notos-prose.is-heading-numbered {
+  counter-reset: notos-h1 notos-h2 notos-h3 notos-h4 notos-h5 notos-h6;
+}
+
+.notos-prose.is-heading-numbered:has(> h1) > h1 {
+  counter-increment: notos-h1;
+  counter-reset: notos-h2 notos-h3 notos-h4 notos-h5 notos-h6;
+}
+.notos-prose.is-heading-numbered:has(> h1) > h1::before {
+  content: counter(notos-h1) " ";
+  color: var(--notos-text-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  margin-right: 0.35em;
+}
+
+.notos-prose.is-heading-numbered:has(> h1) > h2 {
+  counter-increment: notos-h2;
+  counter-reset: notos-h3 notos-h4 notos-h5 notos-h6;
+}
+.notos-prose.is-heading-numbered:has(> h1) > h2::before {
+  content: counter(notos-h1) "." counter(notos-h2) " ";
+  color: var(--notos-text-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  margin-right: 0.35em;
+}
+
+.notos-prose.is-heading-numbered:has(> h1) > h3 {
+  counter-increment: notos-h3;
+  counter-reset: notos-h4 notos-h5 notos-h6;
+}
+.notos-prose.is-heading-numbered:has(> h1) > h3::before {
+  content: counter(notos-h1) "." counter(notos-h2) "." counter(notos-h3) " ";
+  color: var(--notos-text-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  margin-right: 0.35em;
+}
+
+.notos-prose.is-heading-numbered:has(> h1) > h4 {
+  counter-increment: notos-h4;
+  counter-reset: notos-h5 notos-h6;
+}
+.notos-prose.is-heading-numbered:has(> h1) > h4::before {
+  content: counter(notos-h1) "." counter(notos-h2) "." counter(notos-h3) "." counter(notos-h4) " ";
+  color: var(--notos-text-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  margin-right: 0.35em;
+}
+
+.notos-prose.is-heading-numbered:has(> h1) > h5 {
+  counter-increment: notos-h5;
+  counter-reset: notos-h6;
+}
+.notos-prose.is-heading-numbered:has(> h1) > h5::before {
+  content: counter(notos-h1) "." counter(notos-h2) "." counter(notos-h3) "." counter(notos-h4) "." counter(notos-h5) " ";
+  color: var(--notos-text-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  margin-right: 0.35em;
+}
+
+.notos-prose.is-heading-numbered:has(> h1) > h6 {
+  counter-increment: notos-h6;
+}
+.notos-prose.is-heading-numbered:has(> h1) > h6::before {
+  content: counter(notos-h1) "." counter(notos-h2) "." counter(notos-h3) "." counter(notos-h4) "." counter(notos-h5) "." counter(notos-h6) " ";
+  color: var(--notos-text-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  margin-right: 0.35em;
+}
+
+/* 文档没有顶层 H1 时从 H2 开始编号，避免出现 0.1 */
+.notos-prose.is-heading-numbered:not(:has(> h1)) > h2 {
+  counter-increment: notos-h2;
+  counter-reset: notos-h3 notos-h4 notos-h5 notos-h6;
+}
+.notos-prose.is-heading-numbered:not(:has(> h1)) > h2::before {
+  content: counter(notos-h2) " ";
+  color: var(--notos-text-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  margin-right: 0.35em;
+}
+
+.notos-prose.is-heading-numbered:not(:has(> h1)) > h3 {
+  counter-increment: notos-h3;
+  counter-reset: notos-h4 notos-h5 notos-h6;
+}
+.notos-prose.is-heading-numbered:not(:has(> h1)) > h3::before {
+  content: counter(notos-h2) "." counter(notos-h3) " ";
+  color: var(--notos-text-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  margin-right: 0.35em;
+}
+
+.notos-prose.is-heading-numbered:not(:has(> h1)) > h4 {
+  counter-increment: notos-h4;
+  counter-reset: notos-h5 notos-h6;
+}
+.notos-prose.is-heading-numbered:not(:has(> h1)) > h4::before {
+  content: counter(notos-h2) "." counter(notos-h3) "." counter(notos-h4) " ";
+  color: var(--notos-text-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  margin-right: 0.35em;
+}
+
+.notos-prose.is-heading-numbered:not(:has(> h1)) > h5 {
+  counter-increment: notos-h5;
+  counter-reset: notos-h6;
+}
+.notos-prose.is-heading-numbered:not(:has(> h1)) > h5::before {
+  content: counter(notos-h2) "." counter(notos-h3) "." counter(notos-h4) "." counter(notos-h5) " ";
+  color: var(--notos-text-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  margin-right: 0.35em;
+}
+
+.notos-prose.is-heading-numbered:not(:has(> h1)) > h6 {
+  counter-increment: notos-h6;
+}
+.notos-prose.is-heading-numbered:not(:has(> h1)) > h6::before {
+  content: counter(notos-h2) "." counter(notos-h3) "." counter(notos-h4) "." counter(notos-h5) "." counter(notos-h6) " ";
+  color: var(--notos-text-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  margin-right: 0.35em;
+}
+
+.notos-prose p {
+  margin: 0.7em 0;
+}
+
+.notos-prose a {
+  color: var(--notos-accent);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--notos-accent) 40%, transparent);
+}
+
+.notos-prose a:hover {
+  border-bottom-color: var(--notos-accent);
+}
+
+.notos-prose strong {
+  font-weight: 650;
+}
+
+.notos-prose mark {
+  background: var(--notos-highlight);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.notos-prose ul,
+.notos-prose ol {
+  margin: 0.7em 0;
+  padding-left: 1.5em;
+}
+
+.notos-prose li {
+  margin: 0.25em 0;
+}
+
+.notos-prose li > p {
+  margin: 0.2em 0;
+}
+
+.notos-prose ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0.2em;
+}
+
+.notos-prose ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.notos-prose ul[data-type="taskList"] li > label {
+  margin-top: 0.28em;
+  user-select: none;
+}
+
+.notos-prose ul[data-type="taskList"] li > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.notos-prose input[type="checkbox"] {
+  accent-color: var(--notos-check);
+  cursor: pointer;
+}
+
+.notos-prose blockquote {
+  margin: 1em 0;
+  padding: 0.2em 1em;
+  border-left: 3px solid var(--notos-quote);
+  color: var(--notos-text-muted);
+}
+
+.notos-prose hr {
+  margin: 2em 0;
+  border: 0;
+  border-top: 1px solid var(--notos-border);
+}
+
+.notos-prose code {
+  font-family: var(--notos-font-mono);
+  font-size: 0.88em;
+  padding: 0.15em 0.4em;
+  border-radius: 5px;
+  background: var(--notos-code-bg);
+  color: var(--notos-code-text);
+}
+
+.notos-prose pre {
+  margin: 1em 0;
+  padding: 14px 16px;
+  border-radius: var(--notos-radius);
+  background: var(--notos-code-bg);
+  color: var(--notos-code-text);
+  overflow-x: auto;
+  font-family: var(--notos-font-mono);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.notos-prose pre code {
+  padding: 0;
+  background: transparent;
+  font-size: inherit;
+}
+
+.notos-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--notos-radius-sm);
+}
+
+.notos-prose table {
+  width: 100%;
+  margin: 1em 0;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+
+.notos-prose th,
+.notos-prose td {
+  padding: 8px 12px;
+  border: 1px solid var(--notos-border);
+  text-align: left;
+}
+
+.notos-prose th {
+  background: var(--notos-surface);
+  font-weight: 600;
+}
+
+.notos-prose .selectedCell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--notos-accent) 16%, transparent);
+  pointer-events: none;
+}
+
+/* 自研节点通用容器（具体样式由节点自身类名补充） */
+.notos-prose [data-notos-node] {
+  position: relative;
+  margin: 1em 0;
+}
+
+.notos-prose [data-notos-node="callout"] {
+  padding: 12px 14px;
+  border-radius: var(--notos-radius);
+  border-left: 3px solid var(--notos-callout-note);
+  background: color-mix(in srgb, var(--notos-callout-note) 10%, transparent);
+}
+
+.notos-prose [data-notos-node="mathBlock"],
+.notos-prose [data-notos-node="mermaid"] {
+  padding: 12px;
+  border-radius: var(--notos-radius);
+  background: var(--notos-surface);
+  overflow-x: auto;
+  text-align: center;
+}
+
+.notos-prose [data-notos-node="frontmatter"] {
+  padding: 10px 14px;
+  border-radius: var(--notos-radius);
+  background: var(--notos-surface);
+  border: 1px solid var(--notos-border);
+  font-size: 13px;
+  color: var(--notos-text-muted);
+}
+
+.notos-prose [data-notos-node="rawBlock"] {
+  padding: 10px 14px;
+  border-radius: var(--notos-radius);
+  border: 1px dashed var(--notos-border);
+  font-family: var(--notos-font-mono);
+  font-size: 13px;
+  white-space: pre-wrap;
+  color: var(--notos-text-muted);
+}
+
+.notos-prose [data-notos-node="wikilink"],
+.notos-prose [data-notos-node="tag"] {
+  display: inline;
+  margin: 0;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--notos-selected);
+  color: var(--notos-selected-text);
+  font-size: 0.92em;
+  cursor: pointer;
+}
+
+.notos-prose [data-notos-node="codeBlock"] {
+  margin: 1em 0;
+}
+
+.notos-prose .notos-node-toolbar {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity var(--notos-transition);
+}
+
+.notos-prose [data-notos-node]:hover .notos-node-toolbar {
+  opacity: 1;
+}
+
+.notos-editor.is-reader .notos-prose .notos-node-edit,
+.notos-editor.is-reader .notos-prose .notos-node-toolbar .is-edit-only {
+  display: none !important;
+}
+
+/* 占位符 */
+.notos-prose .is-empty::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--notos-text-muted);
+  opacity: 0.6;
+  pointer-events: none;
+  height: 0;
+}
+
+/* 选区 */
+.notos-prose ::selection {
+  background: var(--notos-selection);
+}
+
+.notos-prose .ProseMirror-selectednode {
+  outline: 2px solid var(--notos-text-muted);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* 专注模式：只突出光标所在的块，其余块（含列表项 / 引用内段落）由 FocusMode 插件的节点装饰类淡化 */
+.notos-prose.notos-focus-mode .notos-focus-dim,
+.notos-source-wrap.notos-focus-mode .cm-line.notos-focus-dim {
+  opacity: 0.28;
+  transition: opacity 160ms ease;
+}
+
+/* 打字机模式：底部留出半屏空白，让最后一行也能滚到视口中央 */
+.notos-prose.notos-typewriter-mode {
+  padding-bottom: 50vh;
+}
+
+.notos-source-wrap.notos-typewriter-mode .cm-content {
+  padding-bottom: 50vh;
+}
+
+/* 导出 HTML 页面 */
+.notos-export-body {
+  background: var(--notos-canvas);
+  margin: 0;
+  padding: 48px 24px;
+  overflow: auto;
+}
+
+.notos-export-body .notos-prose {
+  max-width: 780px;
+  margin: 0 auto;
+}
