@@ -17,7 +17,7 @@ export async function handleDroppedPaths(paths: string[]): Promise<void> {
     await openPath(mdPath);
   }
 
-  const imagePaths = paths.filter((p) => /\.(png|jpe?g|webp|gif)$/i.test(p));
+  const imagePaths = paths.filter((p) => /\.(png|jpe?g|webp|gif|svg)$/i.test(p));
   if (imagePaths.length === 0) return;
 
   // 源码模式：只有 CodeMirror 视图，没有 ProseMirror 编辑器，直接插入到活动源码窗格的光标处

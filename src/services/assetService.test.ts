@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { saveImageFile } from './assetService';
+import { isSupportedImage, saveImageFile } from './assetService';
 import { ipc } from './ipc';
 import { useSettingsStore } from '../stores/settingsStore';
 
@@ -47,5 +47,11 @@ describe('saveImageFile 图床上传与本地降级', () => {
     const result = await saveImageFile('D:\\notes\\a.md', file);
     expect(result).toBe('./assets/a-123.png');
     expect(ipc.savePastedImage).toHaveBeenCalledTimes(1);
+  });
+
+  it('isSupportedImage 支持 image/svg+xml 与 .svg 文件', () => {
+    expect(isSupportedImage(new File(['<svg></svg>'], 'icon', { type: 'image/svg+xml' }))).toBe(true);
+    expect(isSupportedImage(new File(['<svg></svg>'], 'icon.SVG', { type: '' }))).toBe(true);
+    expect(isSupportedImage(new File(['hello'], 'note.txt', { type: 'text/plain' }))).toBe(false);
   });
 });

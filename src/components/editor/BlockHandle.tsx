@@ -10,6 +10,7 @@ import { basename } from '../../utils/path';
 import { filterSlashItems, useSlashStore } from './slashMenuStore';
 import { anchorSlugFor, collectHeadingSlugs, docPathOf } from './blockContext';
 import { buildMoveBlockAtOffset } from '../../editor/utils/moveBlock';
+import { computeHandleTop, handleViewBounds } from './blockHandlePosition';
 
 interface HandleState {
   top: number;
@@ -45,6 +46,10 @@ export function BlockHandle({ editor }: { editor: Editor | null }) {
   const hideTimerRef = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
   const hoverRef = useRef(false);
+  const handleRef = useRef<HandleState | null>(null);
+  const lastPointerRef = useRef<{ x: number; y: number } | null>(null);
+
+  handleRef.current = handle;
 
   const clearHideTimer = () => {
     if (hideTimerRef.current !== null) {
@@ -66,8 +71,15 @@ export function BlockHandle({ editor }: { editor: Editor | null }) {
     const container = dom.closest('.notos-editor') ?? dom;
     const scroller = dom.closest('.notos-canvas');
 
-    const updateFromY = (clientY: number) => {
+    const updateFromPoint = (clientX: number, clientY: number) => {
       if (!editor.isEditable || dragRef.current) return;
+      const scrollerRect = scroller?.getBoundingClientRect();
+      const viewTop = scrollerRect ? scrollerRect.top : 0;
+      const viewBottom = scrollerRect ? scrollerRect.bottom : window.innerHeight;
+      if (clientY < viewTop || clientY > viewBottom) {
+        scheduleHide();
+        return;
+      }
       const domRect = dom.getBoundingClientRect();
       const probeX = domRect.left + Math.min(24, Math.max(4, domRect.width * 0.25));
       const coords = editor.view.posAtCoords({ left: probeX, top: clientY });
@@ -93,7 +105,7 @@ export function BlockHandle({ editor }: { editor: Editor | null }) {
         return;
       }
       clearHideTimer();
-      // 手柄通过 CSS translateX(-46px) 画在 left 左侧：left 取块左缘时右缘落在块左侧 4px，
+      // 手柄通过 CSS translateX(-48px) 画在 left 左侧：left 取块左缘时右缘落在块左侧 4px，
       // 不会压住块内控件。窄窗口下允许探出画布左缘，而不是被钳进正文区域盖住内容。
       const minLeft = 50;
       const lh = parseFloat(window.getComputedStyle(nodeDom).lineHeight);
@@ -101,11 +113,36 @@ export function BlockHandle({ editor }: { editor: Editor | null }) {
         Number.isFinite(lh) && lh > 20
           ? Math.round(Math.min(Math.max(0, (rect.height - 20) / 2), (lh - 20) / 2))
           : 0;
+      const current = handleRef.current;
+      const inGutter = clientX < rect.left;
+      let top: number;
+      if (current && current.offset === offset && (hoverRef.current || inGutter)) {
+        // 鼠标正移向左缘手柄或已悬停在手柄上：锁定纵向位置不晃动，仅在越界时夹回视口
+        const { minViewTop, maxViewTop } = handleViewBounds(viewTop, viewBottom);
+        top = Math.round(Math.min(maxViewTop, Math.max(minViewTop, current.top)));
+      } else {
+        top = computeHandleTop({
+          blockTop: rect.top,
+          blockBottom: rect.bottom,
+          topOffset,
+          viewTop,
+          viewBottom,
+          clientY,
+        });
+      }
       setHandle({
-        top: rect.top + topOffset,
+        top,
         left: Math.max(minLeft, rect.left),
         offset,
         size: node.nodeSize,
+      });
+    };
+
+    const scheduleUpdate = (clientX: number, clientY: number) => {
+      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = window.requestAnimationFrame(() => {
+        rafRef.current = null;
+        updateFromPoint(clientX, clientY);
       });
     };
 
@@ -113,18 +150,26 @@ export function BlockHandle({ editor }: { editor: Editor | null }) {
       const mouseEvent = event as MouseEvent;
       if (!editor.isEditable || dragRef.current) return;
       clearHideTimer();
-      const clientY = mouseEvent.clientY;
-      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
-      rafRef.current = window.requestAnimationFrame(() => {
-        rafRef.current = null;
-        updateFromY(clientY);
-      });
+      lastPointerRef.current = { x: mouseEvent.clientX, y: mouseEvent.clientY };
+      scheduleUpdate(mouseEvent.clientX, mouseEvent.clientY);
     };
     const onLeave = () => {
+      lastPointerRef.current = null;
       if (!dragRef.current) scheduleHide();
     };
     const onScroll = () => {
-      if (!dragRef.current) setHandle(null);
+      if (dragRef.current) return;
+      const pt = lastPointerRef.current;
+      if (!pt) {
+        setHandle(null);
+        return;
+      }
+      const bounds = (scroller ?? container).getBoundingClientRect();
+      if (pt.x < bounds.left || pt.x > bounds.right || pt.y < bounds.top || pt.y > bounds.bottom) {
+        setHandle(null);
+        return;
+      }
+      scheduleUpdate(pt.x, pt.y);
     };
 
     container.addEventListener('mousemove', onMove);
@@ -154,7 +199,7 @@ export function BlockHandle({ editor }: { editor: Editor | null }) {
     const paragraph = state.schema.nodes.paragraph;
     if (!paragraph) return;
     const tr = state.tr.insert(pos, paragraph.create());
-    tr.setSelection(TextSelection.create(tr.doc, pos + 1));
+    tr.setSelection(TextSelection.create(tr.doc, pos + 1)).scrollIntoView();
     dispatch(tr);
     const coords = editor.view.coordsAtPos(pos + 1);
     useSlashStore.getState().openMenu({

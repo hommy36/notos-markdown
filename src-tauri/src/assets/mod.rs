@@ -14,7 +14,7 @@ use serde::Serialize;
 pub const DEFAULT_TEMPLATE: &str = "./assets/{doc_slug}-{yyyyMMddHHmmss}.{ext}";
 
 /// 允许的图片扩展名。
-pub const ALLOWED_EXTENSIONS: [&str; 5] = ["png", "jpg", "jpeg", "webp", "gif"];
+pub const ALLOWED_EXTENSIONS: [&str; 6] = ["png", "jpg", "jpeg", "webp", "gif", "svg"];
 
 /// 图片保存结果。
 #[derive(Clone, Debug, Serialize)]
@@ -62,7 +62,7 @@ pub fn normalize_ext(ext: &str) -> Result<String, String> {
     }
     if !ALLOWED_EXTENSIONS.contains(&normalized.as_str()) {
         return Err(format!(
-            "不支持的图片格式：{}（仅支持 png / jpg / jpeg / webp / gif）",
+            "不支持的图片格式：{}（仅支持 png / jpg / jpeg / webp / gif / svg）",
             normalized
         ));
     }
@@ -228,6 +228,8 @@ mod tests {
     fn extension_allowlist() {
         assert!(normalize_ext("PNG").is_ok());
         assert!(normalize_ext(".webp").is_ok());
+        assert!(normalize_ext("svg").is_ok());
+        assert!(normalize_ext(".SVG").is_ok());
         assert!(normalize_ext("exe").is_err());
         assert!(normalize_ext("").is_err());
     }

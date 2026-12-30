@@ -1,6 +1,6 @@
 import { EditorView } from '@codemirror/view';
 import { saveImageFile } from './assetService';
-import { imageAlt, imageFiles } from './clipboard';
+import { clipboardImageFiles, imageAlt, imageFiles } from './clipboard';
 import { notify } from '../stores/toastStore';
 
 /** 生成 Markdown 图片语法；alt 中的方括号与换行会破坏语法，统一替换为空格。 */
@@ -82,7 +82,7 @@ export function handleSourceImagePaste(
   view: EditorView,
   getDocPath: () => string | null,
 ): boolean {
-  const files = imageFiles(event.clipboardData?.files);
+  const files = clipboardImageFiles(event.clipboardData, { allowSvgMarkupText: false });
   if (files.length === 0) return false;
   event.preventDefault();
   const sel = view.state.selection.main;

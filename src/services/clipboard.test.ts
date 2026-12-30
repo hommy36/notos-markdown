@@ -17,7 +17,12 @@ import { Editor } from '@tiptap/core';
 import { EditorState, NodeSelection, TextSelection } from '@tiptap/pm/state';
 import { createSchema, buildExtensions } from '../editor/schema/extensions';
 import type { EditorContext } from '../editor/types';
-import { createClipboardProps, imageNodeAtSelection, insertImageAtSelection } from './clipboard';
+import {
+  clipboardImageFiles,
+  createClipboardProps,
+  imageNodeAtSelection,
+  insertImageAtSelection,
+} from './clipboard';
 
 const schema = createSchema();
 
@@ -225,5 +230,89 @@ describe('createClipboardProps.handlePaste', () => {
     expect(mocks.notify).not.toHaveBeenCalled();
 
     mounted.destroy();
+  });
+
+  it('粘贴 .svg 文件时按图片处理并插入', async () => {
+    mocks.saveImageFile.mockClear();
+    mocks.saveImageFile.mockResolvedValueOnce('assets/icon.svg');
+    const mounted = mount({ type: 'doc', content: [{ type: 'paragraph' }] });
+    const { editor } = mounted;
+    editor.commands.setTextSelection(1);
+
+    const props = createClipboardProps({ getDocPath: () => 'D:/ws/a.md' });
+    const file = new File(['<svg xmlns="http://www.w3.org/2000/svg"></svg>'], 'icon.svg', {
+      type: 'image/svg+xml',
+    });
+    const files = { length: 1, item: (index: number) => (index === 0 ? file : null) };
+    const preventDefault = vi.fn();
+    const handled = props.handlePaste!(
+      editor.view,
+      { clipboardData: { files }, preventDefault } as unknown as ClipboardEvent,
+      null as never,
+    );
+    expect(handled).toBe(true);
+    expect(preventDefault).toHaveBeenCalled();
+    expect(mocks.saveImageFile).toHaveBeenCalledWith('D:/ws/a.md', file);
+
+    await vi.waitFor(() => expect(editor.state.doc.child(0).type.name).toBe('image'));
+    expect(editor.state.doc.child(0).attrs.src).toBe('assets/icon.svg');
+    expect(editor.state.doc.child(0).attrs.alt).toBe('icon');
+
+    mounted.destroy();
+  });
+
+  it('正文区粘贴 image/svg+xml 与完整 <svg> 文本均转为 SVG 文件，代码块内不劫持纯文本', async () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>';
+    const emptyFiles = { length: 0, item: () => null };
+    const svgTypeData = {
+      files: emptyFiles,
+      getData: (type: string) => (type === 'image/svg+xml' ? svg : ''),
+    } as unknown as DataTransfer;
+    const extractedFromMime = clipboardImageFiles(svgTypeData, { allowSvgMarkupText: false });
+    expect(extractedFromMime).toHaveLength(1);
+    expect(extractedFromMime[0].type).toBe('image/svg+xml');
+    expect(extractedFromMime[0].name).toBe('image.svg');
+
+    const textOnlyData = {
+      files: emptyFiles,
+      getData: (type: string) => (type === 'text/plain' ? svg : ''),
+    } as unknown as DataTransfer;
+    expect(clipboardImageFiles(textOnlyData, { allowSvgMarkupText: true })).toHaveLength(1);
+    expect(clipboardImageFiles(textOnlyData, { allowSvgMarkupText: false })).toHaveLength(0);
+
+    mocks.saveImageFile.mockClear();
+    mocks.saveImageFile.mockResolvedValueOnce('assets/pasted.svg');
+    const mountedBody = mount({ type: 'doc', content: [{ type: 'paragraph' }] });
+    mountedBody.editor.commands.setTextSelection(1);
+    const props = createClipboardProps({ getDocPath: () => 'D:/ws/a.md' });
+    const preventBody = vi.fn();
+    expect(
+      props.handlePaste!(
+        mountedBody.editor.view,
+        { clipboardData: textOnlyData, preventDefault: preventBody } as unknown as ClipboardEvent,
+        null as never,
+      ),
+    ).toBe(true);
+    expect(preventBody).toHaveBeenCalled();
+    await vi.waitFor(() => expect(mountedBody.editor.state.doc.child(0).type.name).toBe('image'));
+    mountedBody.destroy();
+
+    mocks.saveImageFile.mockClear();
+    const mountedCode = mount({
+      type: 'doc',
+      content: [{ type: 'codeBlock', attrs: { lang: 'xml' }, content: [{ type: 'text', text: 'x' }] }],
+    });
+    mountedCode.editor.commands.setTextSelection(2);
+    const preventCode = vi.fn();
+    expect(
+      props.handlePaste!(
+        mountedCode.editor.view,
+        { clipboardData: textOnlyData, preventDefault: preventCode } as unknown as ClipboardEvent,
+        null as never,
+      ),
+    ).toBe(false);
+    expect(preventCode).not.toHaveBeenCalled();
+    expect(mocks.saveImageFile).not.toHaveBeenCalled();
+    mountedCode.destroy();
   });
 });

@@ -34,10 +34,11 @@ const IMAGE_EXT: Record<string, string> = {
   'image/jpg': 'jpg',
   'image/webp': 'webp',
   'image/gif': 'gif',
+  'image/svg+xml': 'svg',
 };
 
 export function isSupportedImage(file: File): boolean {
-  return file.type in IMAGE_EXT || /\.(png|jpe?g|webp|gif)$/i.test(file.name);
+  return file.type in IMAGE_EXT || /\.(png|jpe?g|webp|gif|svg)$/i.test(file.name);
 }
 
 function uploaderPayload() {

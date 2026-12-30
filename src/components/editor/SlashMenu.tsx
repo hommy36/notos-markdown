@@ -119,8 +119,8 @@ export function SlashMenu({ editor }: { editor: Editor | null }) {
   }, [editor]);
 
   if (!open || !editor || owner !== editor || !coords || items.length === 0) return null;
-  const left = Math.min(coords.left, window.innerWidth - 260);
-  const top = Math.min(coords.top, window.innerHeight - 280);
+  const left = Math.max(8, Math.min(coords.left, window.innerWidth - 260));
+  const top = Math.max(8, Math.min(coords.top, window.innerHeight - 280));
   return (
     <div className="notos-slash" style={{ left, top }} role="listbox">
       {items.map((item, i) => (

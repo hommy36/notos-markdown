@@ -167,4 +167,22 @@ describe('handleDroppedPaths（编辑模式与 Markdown 文件）', () => {
     expect(mocks.openPath).toHaveBeenCalledWith(mdPath);
     expect(mocks.savePastedImage).not.toHaveBeenCalled();
   });
+
+  it('支持拖入 .svg 图片文件', async () => {
+    const view = makeView('', 0, 0);
+    setPane('source', view, 'D:/ws/doc.md');
+    mocks.savePastedImage.mockResolvedValueOnce({ rel_path: './assets/vector.svg' });
+    const svgPath = normalizePath('D:/pics/vector.svg');
+
+    await handleDroppedPaths([svgPath]);
+
+    expect(mocks.readBinaryBase64).toHaveBeenCalledWith(svgPath);
+    expect(mocks.savePastedImage).toHaveBeenCalledWith(
+      'D:/ws/doc.md',
+      'QUJD',
+      'svg',
+      useSettingsStore.getState().imageTemplate,
+    );
+    expect(view.state.text).toBe('![vector](./assets/vector.svg)');
+  });
 });

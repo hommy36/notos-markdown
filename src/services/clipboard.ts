@@ -78,6 +78,36 @@ export function imageFiles(list: FileList | null | undefined): File[] {
   return files;
 }
 
+const SVG_MARKUP_RE =
+  /^(?:<\?xml[\s\S]*?\?>\s*)?(?:<!DOCTYPE\s+svg[\s\S]*?>\s*)?<svg\b[\s\S]*<\/svg>$/i;
+
+/**
+ * 从剪贴板中提取受支持的图片文件：
+ * 1. 优先读取 `files`（截图或复制的图片文件）；
+ * 2. 兼容设计工具 / 浏览器写入的 `image/svg+xml` 字符串项；
+ * 3. 可选将纯文本中的完整 `<svg>...</svg>` 文档识别为 SVG 文件（仅正文区启用，避免劫持代码块/源码模式）。
+ */
+export function clipboardImageFiles(
+  data: DataTransfer | null | undefined,
+  options: { allowSvgMarkupText?: boolean } = {},
+): File[] {
+  const direct = imageFiles(data?.files);
+  if (direct.length > 0) return direct;
+
+  const svgItem = data?.getData?.('image/svg+xml')?.trim() ?? '';
+  if (svgItem && /<svg\b/i.test(svgItem)) {
+    return [new File([svgItem], 'image.svg', { type: 'image/svg+xml' })];
+  }
+
+  if (options.allowSvgMarkupText) {
+    const text = data?.getData?.('text/plain')?.trim() ?? '';
+    if (text && SVG_MARKUP_RE.test(text)) {
+      return [new File([text], 'image.svg', { type: 'image/svg+xml' })];
+    }
+  }
+  return [];
+}
+
 /** 从文件名推导图片的 alt 文本（去掉扩展名，空时回退 "image"）。 */
 export function imageAltFromName(name: string): string {
   return name.replace(/\.[^.]+$/, '') || 'image';
@@ -92,7 +122,10 @@ export function createClipboardProps(options: {
 }): Pick<EditorProps, 'handlePaste' | 'handleDrop'> {
   return {
     handlePaste(view, event) {
-      const files = imageFiles(event.clipboardData?.files);
+      const inCodeBlock = view.state.selection.$from.parent.type.name === 'codeBlock';
+      const files = clipboardImageFiles(event.clipboardData, {
+        allowSvgMarkupText: !inCodeBlock,
+      });
       if (files.length === 0) return false;
       event.preventDefault();
       void insertImages(view, files, options.getDocPath);
