@@ -3,6 +3,8 @@ import { X } from 'lucide-react';
 import { useDocumentsStore } from '../../stores/documentsStore';
 import { usePanesStore, type PaneLeaf, type PaneTree } from '../../stores/panesStore';
 import { useSettingsStore } from '../../stores/settingsStore';
+import { useGitStore } from '../../stores/gitStore';
+import { useUiStore } from '../../stores/uiStore';
 import { ContextMenu, useContextMenu, type MenuItem } from '../common/ContextMenu';
 import { closeTab } from '../../services/documentService';
 import { exportHtml, exportPdf } from '../../services/exportService';
@@ -152,12 +154,25 @@ export function TabStrip({ paneId, compact = false }: { paneId: string; compact?
     if (session?.path) {
       const path = session.path;
       const pinned = useSettingsStore.getState().pinnedFiles.some((p) => samePath(p, path));
+      const gitStatus = useGitStore.getState().statusOf(path);
       items.push({
         id: 'toggle-pin',
         label: pinned ? '取消置顶' : '置顶到收藏',
         separatorBefore: true,
         onSelect: () => useSettingsStore.getState().togglePinFile(path),
       });
+      items.push({
+        id: 'history',
+        label: '查看本地历史…',
+        onSelect: () => useUiStore.getState().openHistoryModal(path),
+      });
+      if (gitStatus) {
+        items.push({
+          id: 'git-diff',
+          label: '查看 Git 差异…',
+          onSelect: () => useUiStore.getState().openGitModal(path),
+        });
+      }
       items.push({
         id: 'new-window',
         label: '在新窗口中打开',

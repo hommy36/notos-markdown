@@ -114,6 +114,14 @@ interface SettingsState {
   /** 当前主题的可视化配色微调覆盖。 */
   themeTweaks: ThemeTweaks;
 
+  /* ---------- Phase C 偏好（v13） ---------- */
+  /** 保存时是否记录本地历史快照（全目录通用）。 */
+  historyEnabled: boolean;
+  /** 单个文档最多保留的历史快照数量（5..200）。 */
+  historyMaxSnapshots: number;
+  /** 历史快照最长保留天数（1..365）。 */
+  historyMaxDays: number;
+
   set<K extends keyof SettingsState>(key: K, value: SettingsState[K]): void;
   recordRecentWorkspace(path: string): void;
   removeRecentWorkspace(path: string): void;
@@ -174,6 +182,11 @@ function sanitizeThemeTweaks(value: unknown): ThemeTweaks {
   return out;
 }
 
+function clampInt(value: unknown, fallback: number, min: number, max: number): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(value)));
+}
+
 /**
  * 持久化数据迁移。
  * - v1 -> v2：把布尔型的 mica 迁移成 windowEffect；
@@ -186,7 +199,8 @@ function sanitizeThemeTweaks(value: unknown): ThemeTweaks {
  * - v8 -> v9：增加 AI 助手偏好（面板默认关闭、默认 Agent 自动、权限/模型/推理强度按 CLI 记忆、默认附带文档与选区）；
  * - v9 -> v10：AI 面板改为窗格树里的分屏窗格（随会话布局保存），移除旧的 aiPanelOpen 偏好；
  * - v10 -> v11：增加最近工作区/文档、收藏置顶、标题自动编号与可选 AI 直连配置（API Key 由 Rust keyring 保存）；
- * - v11 -> v12：增加图床配置（密钥由 Rust keyring 保存）、自定义字体与主题配色微调。
+ * - v11 -> v12：增加图床配置（密钥由 Rust keyring 保存）、自定义字体与主题配色微调；
+ * - v12 -> v13：增加本地历史快照开关与保留策略（historyEnabled / historyMaxSnapshots / historyMaxDays）。
  */
 export function migrateSettings(persisted: unknown): SettingsState {
   const old = (persisted ?? {}) as Partial<SettingsState> & { mica?: boolean; aiPanelOpen?: unknown };
@@ -254,6 +268,9 @@ export function migrateSettings(persisted: unknown): SettingsState {
   const fontSerif = typeof old.fontSerif === 'string' ? old.fontSerif.trim() : '';
   const fontMono = typeof old.fontMono === 'string' ? old.fontMono.trim() : '';
   const themeTweaks = sanitizeThemeTweaks(old.themeTweaks);
+  const historyEnabled = typeof old.historyEnabled === 'boolean' ? old.historyEnabled : true;
+  const historyMaxSnapshots = clampInt(old.historyMaxSnapshots, 50, 5, 200);
+  const historyMaxDays = clampInt(old.historyMaxDays, 30, 1, 365);
   // AI 面板开关改由窗格树承载，丢弃旧版本残留的 aiPanelOpen 字段
   delete old.aiPanelOpen;
   return {
@@ -294,6 +311,9 @@ export function migrateSettings(persisted: unknown): SettingsState {
     fontSerif,
     fontMono,
     themeTweaks,
+    historyEnabled,
+    historyMaxSnapshots,
+    historyMaxDays,
   } as SettingsState;
 }
 
@@ -355,6 +375,9 @@ export const useSettingsStore = create<SettingsState>()(
       fontSerif: '',
       fontMono: '',
       themeTweaks: {},
+      historyEnabled: true,
+      historyMaxSnapshots: 50,
+      historyMaxDays: 30,
       set(key, value) {
         set({ [key]: value } as Partial<SettingsState>);
       },
@@ -395,7 +418,7 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: 'notos.settings',
-      version: 12,
+      version: 13,
       migrate: (persisted: unknown) => migrateSettings(persisted),
     },
   ),

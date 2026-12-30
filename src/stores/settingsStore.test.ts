@@ -220,4 +220,29 @@ describe('settingsStore 最近记录与置顶操作', () => {
       surface: '#fff',
     });
   });
+
+  it('v13 增加本地历史快照保留策略并夹紧越界数值', () => {
+    const defaults = migrateSettings({});
+    expect(defaults.historyEnabled).toBe(true);
+    expect(defaults.historyMaxSnapshots).toBe(50);
+    expect(defaults.historyMaxDays).toBe(30);
+
+    const clamped = migrateSettings({
+      historyEnabled: false,
+      historyMaxSnapshots: 999,
+      historyMaxDays: 0,
+    });
+    expect(clamped.historyEnabled).toBe(false);
+    expect(clamped.historyMaxSnapshots).toBe(200);
+    expect(clamped.historyMaxDays).toBe(1);
+
+    const lowAndInvalid = migrateSettings({
+      historyEnabled: 'nope' as never,
+      historyMaxSnapshots: 2,
+      historyMaxDays: Number.NaN,
+    });
+    expect(lowAndInvalid.historyEnabled).toBe(true);
+    expect(lowAndInvalid.historyMaxSnapshots).toBe(5);
+    expect(lowAndInvalid.historyMaxDays).toBe(30);
+  });
 });

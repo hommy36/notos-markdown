@@ -6,6 +6,7 @@ mod fs_watcher;
 pub mod ai;
 pub mod assets;
 pub mod export;
+pub mod git;
 pub mod index;
 
 use std::path::PathBuf;
@@ -326,6 +327,17 @@ pub fn run() {
             commands::theme::delete_custom_theme,
             commands::theme::open_themes_dir,
             commands::theme::watch_themes_dir,
+            commands::history::history_create_snapshot,
+            commands::history::history_list_snapshots,
+            commands::history::history_read_snapshot,
+            commands::history::history_clear,
+            commands::git::git_repo_info,
+            commands::git::git_status,
+            commands::git::git_file_head,
+            commands::git::git_discard_file,
+            commands::git::git_commit,
+            commands::git::git_pull,
+            commands::git::git_push,
             commands::window::get_launch_args,
             commands::window::set_window_effect,
             commands::window::open_new_window,

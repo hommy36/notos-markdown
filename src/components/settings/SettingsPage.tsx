@@ -282,6 +282,37 @@ export function SettingsPage() {
                 />
               </SettingsCard>
             </SettingsGroup>
+
+            <SettingsGroup title="本地历史快照" desc="全目录通用，保存时自动记录去重快照并按策略裁剪">
+              <SettingsCard>
+                <SettingsToggleRow
+                  title="启用本地历史快照"
+                  desc="每次保存产生内容变化时备份一份快照，可在标签或文件树右键恢复"
+                  checked={settings.historyEnabled}
+                  onChange={(checked) => settings.set('historyEnabled', checked)}
+                />
+                <SettingsRow title="单个文档最大保留份数" desc={`${settings.historyMaxSnapshots} 份`}>
+                  <RangeSlider
+                    ariaLabel="单个文档最大保留份数"
+                    min={5}
+                    max={200}
+                    step={5}
+                    value={settings.historyMaxSnapshots}
+                    onChange={(next) => settings.set('historyMaxSnapshots', next)}
+                  />
+                </SettingsRow>
+                <SettingsRow title="最长保留天数" desc={`${settings.historyMaxDays} 天`}>
+                  <RangeSlider
+                    ariaLabel="最长保留天数"
+                    min={1}
+                    max={365}
+                    step={1}
+                    value={settings.historyMaxDays}
+                    onChange={(next) => settings.set('historyMaxDays', next)}
+                  />
+                </SettingsRow>
+              </SettingsCard>
+            </SettingsGroup>
           </>
         );
 

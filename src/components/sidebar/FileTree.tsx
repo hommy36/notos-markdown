@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronRight, FileText, Folder, FolderPlus, FilePlus2, Pin, RefreshCw } from 'lucide-react';
+import { ChevronDown, ChevronRight, FileText, Folder, FolderPlus, FilePlus2, GitBranch, Pin, RefreshCw } from 'lucide-react';
 import { useWorkspaceStore } from '../../stores/workspaceStore';
 import { usePanesStore, findPane } from '../../stores/panesStore';
 import { useDocumentsStore } from '../../stores/documentsStore';
 import { useSettingsStore } from '../../stores/settingsStore';
+import { gitPathKey, useGitStore } from '../../stores/gitStore';
 import { useUiStore } from '../../stores/uiStore';
 import { ContextMenu, useContextMenu, type MenuItem } from '../common/ContextMenu';
 import { IconButton } from '../common/Button';
 import { openPath, openFolderDialog, refreshTree, loadChildren } from '../../services/documentService';
+import { discardGitFile } from '../../services/gitService';
 import {
   closeWorkspace,
   createFile,
@@ -47,6 +49,10 @@ function Row({
   const select = useWorkspaceStore((s) => s.select);
   const pinnedFiles = useSettingsStore((s) => s.pinnedFiles);
   const togglePinFile = useSettingsStore((s) => s.togglePinFile);
+  const isGitRepo = useGitStore((s) => s.isRepo);
+  const gitStatus = useGitStore((s) =>
+    !node.is_dir && s.isRepo ? (s.byPath[gitPathKey(node.path)] ?? null) : null,
+  );
   const activePath = useActiveDocPath();
   const isPinned = !node.is_dir && pinnedFiles.some((p) => samePath(p, node.path));
   const isSelected = node.is_dir
@@ -78,6 +84,26 @@ function Row({
           label: isPinned ? '取消置顶' : '置顶到收藏',
           onSelect: () => togglePinFile(node.path),
         },
+        {
+          id: 'history',
+          label: '查看本地历史…',
+          onSelect: () => useUiStore.getState().openHistoryModal(node.path),
+        },
+        ...(isGitRepo && gitStatus
+          ? [
+              {
+                id: 'git-diff',
+                label: '查看 Git 差异…',
+                onSelect: () => useUiStore.getState().openGitModal(node.path),
+              },
+              {
+                id: 'git-discard',
+                label: '丢弃更改…',
+                danger: true,
+                onSelect: () => void discardGitFile(node.path, gitStatus.code),
+              },
+            ]
+          : []),
         { id: 'reveal', label: '在资源管理器中显示', separatorBefore: true, onSelect: () => void revealEntry(node.path) },
         { id: 'rename', label: '重命名', onSelect: () => void renameEntry(node.path) },
         {
@@ -114,6 +140,15 @@ function Row({
         <span className="notos-tree-name" title={node.path}>
           {node.name}
         </span>
+        {gitStatus ? (
+          <span
+            className={`notos-tree-git is-${gitStatus.code.toLowerCase()}`}
+            aria-label={`Git 状态 ${gitStatus.code}`}
+            title={`Git: ${gitStatus.code}`}
+          >
+            {gitStatus.code}
+          </span>
+        ) : null}
         {isPinned ? (
           <span className="notos-tree-pin-mark" aria-label="已置顶" title="已置顶">
             <Pin size={11} />
@@ -134,6 +169,9 @@ export function FileTree() {
   const tree = useWorkspaceStore((s) => s.tree);
   const pinnedFiles = useSettingsStore((s) => s.pinnedFiles);
   const togglePinFile = useSettingsStore((s) => s.togglePinFile);
+  const isGitRepo = useGitStore((s) => s.isRepo);
+  const gitChangedCount = useGitStore((s) => s.files.length);
+  const gitByPath = useGitStore((s) => s.byPath);
   const activePath = useActiveDocPath();
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const [pinnedOpen, setPinnedOpen] = useState(true);
@@ -168,6 +206,20 @@ export function FileTree() {
           {basename(root)}
         </span>
         <div className="notos-tree-actions">
+          {isGitRepo ? (
+            <button
+              type="button"
+              className="notos-tree-git-btn"
+              title="Git 更改与同步"
+              aria-label="Git 更改与同步"
+              onClick={() => useUiStore.getState().openGitModal(null)}
+            >
+              <GitBranch size={13} />
+              {gitChangedCount > 0 ? (
+                <span className="notos-tree-git-count">{gitChangedCount}</span>
+              ) : null}
+            </button>
+          ) : null}
           <IconButton label="新建文件" onClick={() => void createFile(root)}>
             <FilePlus2 size={14} />
           </IconButton>
@@ -195,6 +247,7 @@ export function FileTree() {
             {pinnedOpen
               ? workspacePinned.map((path) => {
                   const selected = !!activePath && samePath(activePath, path);
+                  const pinnedGit = isGitRepo ? (gitByPath[gitPathKey(path)] ?? null) : null;
                   return (
                     <div
                       key={'pinned:' + path}
@@ -204,6 +257,20 @@ export function FileTree() {
                       onContextMenu={(event) =>
                         openMenu(event, [
                           { id: 'unpin', label: '取消置顶', onSelect: () => togglePinFile(path) },
+                          {
+                            id: 'history',
+                            label: '查看本地历史…',
+                            onSelect: () => useUiStore.getState().openHistoryModal(path),
+                          },
+                          ...(pinnedGit
+                            ? [
+                                {
+                                  id: 'git-diff',
+                                  label: '查看 Git 差异…',
+                                  onSelect: () => useUiStore.getState().openGitModal(path),
+                                },
+                              ]
+                            : []),
                           {
                             id: 'reveal',
                             label: '在资源管理器中显示',
@@ -219,6 +286,11 @@ export function FileTree() {
                       <span className="notos-tree-name" title={path}>
                         {basename(path)}
                       </span>
+                      {pinnedGit ? (
+                        <span className={`notos-tree-git is-${pinnedGit.code.toLowerCase()}`}>
+                          {pinnedGit.code}
+                        </span>
+                      ) : null}
                     </div>
                   );
                 })

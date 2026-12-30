@@ -11,6 +11,8 @@ pub mod ai;
 pub mod asset;
 pub mod export;
 pub mod fs;
+pub mod git;
+pub mod history;
 pub mod index;
 pub mod template;
 pub mod theme;

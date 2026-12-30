@@ -5,7 +5,12 @@ import {
   type CustomThemeMeta,
   type FileEntry,
   type FsChangeEvent,
+  type GitCommandOutput,
+  type GitFileStatus,
+  type GitRepoInfo,
   type GraphData,
+  type HistoryEntry,
+  type HistoryReason,
   type ImageUploadTestResult,
   type IndexProgressPayload,
   type IndexStatus,
@@ -196,6 +201,53 @@ export const ipc = {
   },
   watchThemesDir(): Promise<string> {
     return invoke('watch_themes_dir');
+  },
+  /* ---------- 本地历史快照（C1） ---------- */
+  historyCreateSnapshot(
+    path: string,
+    content: string,
+    reason: HistoryReason,
+    maxSnapshots: number,
+    maxDays: number,
+  ): Promise<HistoryEntry | null> {
+    return invoke('history_create_snapshot', {
+      path,
+      content,
+      reason,
+      maxSnapshots,
+      maxDays,
+    });
+  },
+  historyListSnapshots(path: string): Promise<HistoryEntry[]> {
+    return invoke('history_list_snapshots', { path });
+  },
+  historyReadSnapshot(path: string, snapshotId: string): Promise<string> {
+    return invoke('history_read_snapshot', { path, snapshotId });
+  },
+  historyClear(path: string): Promise<void> {
+    return invoke('history_clear', { path });
+  },
+  /* ---------- 轻量 Git 集成（C2） ---------- */
+  gitRepoInfo(root: string): Promise<GitRepoInfo> {
+    return invoke('git_repo_info', { root });
+  },
+  gitStatus(root: string): Promise<GitFileStatus[]> {
+    return invoke('git_status', { root });
+  },
+  gitFileHead(root: string, path: string): Promise<string> {
+    return invoke('git_file_head', { root, path });
+  },
+  gitDiscardFile(root: string, path: string): Promise<void> {
+    return invoke('git_discard_file', { root, path });
+  },
+  gitCommit(root: string, paths: string[], message: string): Promise<GitCommandOutput> {
+    return invoke('git_commit', { root, paths, message });
+  },
+  gitPull(root: string): Promise<GitCommandOutput> {
+    return invoke('git_pull', { root });
+  },
+  gitPush(root: string): Promise<GitCommandOutput> {
+    return invoke('git_push', { root });
   },
   getLaunchArgs(): Promise<string[]> {
     return invoke('get_launch_args');

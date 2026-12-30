@@ -33,6 +33,15 @@ interface UiState {
   assetsModalOpen: boolean;
   openAssetsModal(): void;
   closeAssetsModal(): void;
+  /** 本地历史快照弹窗（C1）。 */
+  historyModalPath: string | null;
+  openHistoryModal(path: string): void;
+  closeHistoryModal(): void;
+  /** 轻量 Git 集成弹窗（C2）。 */
+  gitModalOpen: boolean;
+  gitModalDiffPath: string | null;
+  openGitModal(diffPath?: string | null): void;
+  closeGitModal(): void;
   /** 关系图谱浮层（Ctrl+G）。 */
   graphOpen: boolean;
   setGraphOpen(open: boolean): void;
@@ -94,7 +103,9 @@ export function requestSidebarPeek(delayMs = 80): void {
       !ui.graphOpen &&
       !ui.shortcutsOpen &&
       !ui.templatePickerOpen &&
-      !ui.assetsModalOpen
+      !ui.assetsModalOpen &&
+      !ui.historyModalPath &&
+      !ui.gitModalOpen
     );
   };
   if (!canPeek()) return;
@@ -150,6 +161,9 @@ export const useUiStore = create<UiState>()((set, get) => ({
         shortcutsOpen: false,
         templatePickerOpen: false,
         assetsModalOpen: false,
+        historyModalPath: null,
+        gitModalOpen: false,
+        gitModalDiffPath: null,
       });
       return;
     }
@@ -169,6 +183,9 @@ export const useUiStore = create<UiState>()((set, get) => ({
         shortcutsOpen: false,
         templatePickerOpen: false,
         assetsModalOpen: false,
+        historyModalPath: null,
+        gitModalOpen: false,
+        gitModalDiffPath: null,
       });
       return;
     }
@@ -252,10 +269,46 @@ export const useUiStore = create<UiState>()((set, get) => ({
       graphOpen: false,
       shortcutsOpen: false,
       templatePickerOpen: false,
+      historyModalPath: null,
+      gitModalOpen: false,
+      gitModalDiffPath: null,
       sidebarPeek: false,
     });
   },
   closeAssetsModal: () => set({ assetsModalOpen: false }),
+  historyModalPath: null,
+  openHistoryModal: (path) => {
+    cancelSidebarPeekTimers();
+    set({
+      historyModalPath: path,
+      gitModalOpen: false,
+      gitModalDiffPath: null,
+      quickOpenOpen: false,
+      graphOpen: false,
+      shortcutsOpen: false,
+      templatePickerOpen: false,
+      assetsModalOpen: false,
+      sidebarPeek: false,
+    });
+  },
+  closeHistoryModal: () => set({ historyModalPath: null }),
+  gitModalOpen: false,
+  gitModalDiffPath: null,
+  openGitModal: (diffPath = null) => {
+    cancelSidebarPeekTimers();
+    set({
+      gitModalOpen: true,
+      gitModalDiffPath: diffPath ?? null,
+      historyModalPath: null,
+      quickOpenOpen: false,
+      graphOpen: false,
+      shortcutsOpen: false,
+      templatePickerOpen: false,
+      assetsModalOpen: false,
+      sidebarPeek: false,
+    });
+  },
+  closeGitModal: () => set({ gitModalOpen: false, gitModalDiffPath: null }),
   graphOpen: false,
   setGraphOpen: (open) => {
     if (open) {
@@ -267,6 +320,9 @@ export const useUiStore = create<UiState>()((set, get) => ({
         shortcutsOpen: false,
         templatePickerOpen: false,
         assetsModalOpen: false,
+        historyModalPath: null,
+        gitModalOpen: false,
+        gitModalDiffPath: null,
       });
       return;
     }
@@ -283,6 +339,9 @@ export const useUiStore = create<UiState>()((set, get) => ({
         shortcutsOpen: false,
         templatePickerOpen: false,
         assetsModalOpen: false,
+        historyModalPath: null,
+        gitModalOpen: false,
+        gitModalDiffPath: null,
       });
       return;
     }

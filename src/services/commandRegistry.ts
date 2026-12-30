@@ -1,4 +1,5 @@
 import { useDocumentsStore } from '../stores/documentsStore';
+import { useGitStore } from '../stores/gitStore';
 import { findPane, usePanesStore } from '../stores/panesStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { THEMES, refreshCustomThemes, useThemeStore } from '../stores/themeStore';
@@ -15,6 +16,7 @@ import { exportHtml, exportPdf } from './exportService';
 import { getActiveEditor, getSourceView, paneDocKey } from './editorRegistry';
 import { openRewriteComposer, openSlashAiGenerate, openSourceRewrite } from './aiRewrite';
 import { saveActiveDocAsTemplate } from './templateService';
+import { runGitRemoteAction } from './gitService';
 import { notify } from '../stores/toastStore';
 
 export interface AppCommand {
@@ -506,6 +508,52 @@ export function getAppCommands(): AppCommand[] {
       category: '资产',
       keywords: ['assets', 'image', 'orphan', 'clean', '图片', '孤立', '清理', '附件'],
       run: () => useUiStore.getState().openAssetsModal(),
+    },
+    {
+      id: 'file.history',
+      title: '查看当前文档本地历史…',
+      category: '历史与版本',
+      keywords: ['history', 'snapshot', 'restore', '历史', '快照', '恢复', '版本'],
+      when: hasSavedDoc,
+      run: () => {
+        const path = activeContext().session?.path;
+        if (path) useUiStore.getState().openHistoryModal(path);
+      },
+    },
+    {
+      id: 'git.open',
+      title: '打开 Git 更改与同步…',
+      category: 'Git',
+      keywords: ['git', 'commit', 'status', '提交', '差异', '版本'],
+      when: () => useGitStore.getState().isRepo,
+      run: () => useUiStore.getState().openGitModal(null),
+    },
+    {
+      id: 'git.diff-current',
+      title: '查看当前文档 Git 差异…',
+      category: 'Git',
+      keywords: ['git', 'diff', 'head', '差异', '对比'],
+      when: () => useGitStore.getState().isRepo && hasSavedDoc(),
+      run: () => {
+        const path = activeContext().session?.path;
+        if (path) useUiStore.getState().openGitModal(path);
+      },
+    },
+    {
+      id: 'git.pull',
+      title: 'Git 拉取（Pull）',
+      category: 'Git',
+      keywords: ['git', 'pull', 'sync', '拉取', '同步'],
+      when: () => useGitStore.getState().isRepo,
+      run: () => void runGitRemoteAction('pull'),
+    },
+    {
+      id: 'git.push',
+      title: 'Git 推送（Push）',
+      category: 'Git',
+      keywords: ['git', 'push', 'sync', '推送', '同步'],
+      when: () => useGitStore.getState().isRepo,
+      run: () => void runGitRemoteAction('push'),
     },
 
     // 设置与帮助

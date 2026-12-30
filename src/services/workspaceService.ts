@@ -6,6 +6,7 @@ import { ipc } from './ipc';
 import { basename, dirname, isMarkdownPath, joinPath, samePath } from '../utils/path';
 import { ensureText, openPath, refreshTree, saveDocument } from './documentService';
 import { resetIndex } from './indexService';
+import { useGitStore } from '../stores/gitStore';
 import { rewriteMarkdownLinksForRename, rewriteRelativeAssetsForMove } from './linkRewrite';
 
 export async function createFile(parent: string): Promise<void> {
@@ -154,5 +155,6 @@ export function closeWorkspace(): void {
   const { root, setRoot } = useWorkspaceStore.getState();
   if (root) void ipc.unwatchPath(root).catch(() => undefined);
   resetIndex();
+  useGitStore.getState().clear();
   setRoot(null);
 }

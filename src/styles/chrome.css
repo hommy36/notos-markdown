@@ -2206,3 +2206,406 @@ html[data-notos-effect="acrylic"] .notos-settings-nav-item.is-active {
   justify-content: flex-end;
   gap: 8px;
 }
+
+/* ---------- Phase C: 共享差异视图、本地历史快照与轻量 Git ---------- */
+.notos-diff-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-canvas);
+  overflow: hidden;
+}
+
+.notos-diff-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--notos-border);
+  background: var(--notos-surface);
+  font-size: 12px;
+}
+
+.notos-diff-labels {
+  color: var(--notos-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notos-diff-stats {
+  display: flex;
+  gap: 8px;
+  font-family: var(--notos-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.notos-diff-added {
+  color: #2f9e44;
+}
+
+.notos-diff-removed {
+  color: var(--notos-danger, #d2453d);
+}
+
+.notos-diff-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 0 8px;
+  font-family: var(--notos-font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.notos-diff-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0 10px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.notos-diff-line.is-add {
+  background: color-mix(in srgb, #2f9e44 13%, transparent);
+}
+
+.notos-diff-line.is-remove {
+  background: color-mix(in srgb, var(--notos-danger, #d2453d) 13%, transparent);
+}
+
+.notos-diff-line.is-equal {
+  color: var(--notos-text-muted);
+}
+
+.notos-diff-gutter {
+  flex: 0 0 auto;
+  width: 32px;
+  text-align: right;
+  color: var(--notos-text-muted);
+  opacity: 0.6;
+  user-select: none;
+}
+
+.notos-diff-sign {
+  flex: 0 0 auto;
+  width: 10px;
+  text-align: center;
+  color: var(--notos-text-muted);
+  user-select: none;
+}
+
+.notos-diff-line.is-add .notos-diff-sign {
+  color: #2f9e44;
+}
+
+.notos-diff-line.is-remove .notos-diff-sign {
+  color: var(--notos-danger, #d2453d);
+}
+
+.notos-diff-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.notos-diff-hint {
+  margin: 12px;
+  font-size: 12.5px;
+  color: var(--notos-text-muted);
+  text-align: center;
+}
+
+.notos-history-modal,
+.notos-git-modal {
+  width: min(920px, 92vw);
+  height: min(640px, 84vh);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.notos-history-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.notos-history-body,
+.notos-git-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 10px;
+}
+
+.notos-history-list,
+.notos-git-files {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-surface);
+  overflow: hidden;
+}
+
+.notos-history-list {
+  overflow-y: auto;
+  padding: 6px;
+  gap: 4px;
+}
+
+.notos-history-item {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 9px;
+  border: 1px solid transparent;
+  border-radius: var(--notos-radius-sm);
+  background: transparent;
+  color: var(--notos-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.notos-history-item:hover {
+  background: var(--notos-surface-hover);
+}
+
+.notos-history-item.is-active {
+  background: var(--notos-selected);
+  border-color: color-mix(in srgb, var(--notos-accent) 40%, transparent);
+}
+
+.notos-history-time {
+  font-size: 12px;
+  font-family: var(--notos-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.notos-history-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--notos-text-muted);
+}
+
+.notos-history-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--notos-text) 8%, transparent);
+}
+
+.notos-history-badge.is-restore {
+  background: color-mix(in srgb, #d98a1f 18%, transparent);
+  color: #b4690e;
+}
+
+.notos-history-badge.is-save {
+  background: color-mix(in srgb, var(--notos-accent) 14%, transparent);
+  color: var(--notos-accent);
+}
+
+.notos-history-preview,
+.notos-git-diff {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  gap: 8px;
+}
+
+.notos-history-preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.notos-history-raw {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--notos-border);
+  border-radius: var(--notos-radius-sm);
+  background: var(--notos-canvas);
+  color: var(--notos-text);
+  font-family: var(--notos-font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.notos-history-empty {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 14px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--notos-text-muted);
+}
+
+.notos-git-sync-pill {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-family: var(--notos-font-mono);
+  background: color-mix(in srgb, var(--notos-accent) 14%, transparent);
+  color: var(--notos-accent);
+}
+
+.notos-git-files-head {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--notos-border);
+}
+
+.notos-git-check-all {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--notos-text);
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.notos-git-files-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.notos-git-file-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: var(--notos-radius-sm);
+  cursor: pointer;
+}
+
+.notos-git-file-row:hover {
+  background: var(--notos-surface-hover);
+}
+
+.notos-git-file-row.is-active {
+  background: var(--notos-selected);
+}
+
+.notos-git-file-check,
+.notos-git-discard-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--notos-text-muted);
+  padding: 2px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.notos-git-file-check:hover,
+.notos-git-discard-btn:hover {
+  color: var(--notos-text);
+  background: color-mix(in srgb, var(--notos-text) 10%, transparent);
+}
+
+.notos-git-file-path {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notos-git-commit-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.notos-git-commit-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.notos-tree-git-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--notos-radius-sm);
+  background: transparent;
+  color: var(--notos-text-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.notos-tree-git-btn:hover {
+  background: var(--notos-surface-hover);
+  color: var(--notos-text);
+}
+
+.notos-tree-git-count {
+  min-width: 15px;
+  padding: 0 4px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  line-height: 15px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--notos-accent) 18%, transparent);
+  color: var(--notos-accent);
+}
+
+.notos-tree-git {
+  flex: 0 0 auto;
+  margin-left: 4px;
+  font-family: var(--notos-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.notos-tree-git.is-m {
+  color: #c2820a;
+}
+
+.notos-tree-git.is-u,
+.notos-tree-git.is-a {
+  color: #2f9e44;
+}
+
+.notos-tree-git.is-d {
+  color: var(--notos-danger, #d2453d);
+}
+
+.notos-tree-git.is-r {
+  color: var(--notos-accent);
+}

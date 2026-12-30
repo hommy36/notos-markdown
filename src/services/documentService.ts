@@ -6,11 +6,12 @@ import { useDocumentsStore, type DocumentSession } from '../stores/documentsStor
 import { findPane, usePanesStore } from '../stores/panesStore';
 import { useWorkspaceStore } from '../stores/workspaceStore';
 import { useSettingsStore } from '../stores/settingsStore';
+import { scheduleGitRefresh, useGitStore } from '../stores/gitStore';
 import { getActiveEditor } from './editorRegistry';
 import { notify } from '../stores/toastStore';
 import { askDialog } from '../stores/dialogStore';
 import { basename, normalizePath, samePath } from '../utils/path';
-import type { FsChangeEvent } from '../types/ipc';
+import type { FsChangeEvent, HistoryReason } from '../types/ipc';
 import type { JSONContent } from '@tiptap/core';
 
 /** 每个文档最近一次序列化产出的锚点（模式切换时用于光标映射）。 */
@@ -252,9 +253,55 @@ export function ensureText(id: string): string {
   return cleanText;
 }
 
+/** 为指定路径写入一条本地历史快照（失败静默，不阻断保存/恢复主流程）。 */
+export async function createHistorySnapshot(
+  path: string,
+  content: string,
+  reason: HistoryReason,
+): Promise<void> {
+  const settings = useSettingsStore.getState();
+  try {
+    await ipc.historyCreateSnapshot(
+      normalizePath(path),
+      content,
+      reason,
+      settings.historyMaxSnapshots,
+      settings.historyMaxDays,
+    );
+  } catch {
+    /* 历史快照属于增强保护，失败不阻断文档主流程 */
+  }
+}
+
+/**
+ * 恢复指定文档为历史内容：先以 `reason: 'restore'` 备份当前版本，再写入并保存。
+ */
+export async function restoreDocumentContent(path: string, restoredText: string): Promise<void> {
+  const normalized = normalizePath(path);
+  let session = useDocumentsStore.getState().byPath(normalized, samePath);
+  if (session) {
+    const currentText = ensureText(session.id);
+    await createHistorySnapshot(normalized, currentText, 'restore');
+  } else {
+    try {
+      const disk = await ipc.readMarkdown(normalized);
+      await createHistorySnapshot(normalized, stripBom(disk.text), 'restore');
+    } catch {
+      /* 文件可能刚被外部删除，继续尝试恢复 */
+    }
+    const openedId = await openPath(normalized);
+    if (!openedId) throw new Error('无法打开文档以恢复内容');
+    session = useDocumentsStore.getState().get(openedId);
+  }
+  if (!session) throw new Error('文档会话不存在');
+  useDocumentsStore.getState().writeText(session.id, restoredText);
+  const res = await saveDocument(session.id, { force: true, reason: 'restore' });
+  if (res === 'cancelled') throw new Error('恢复保存失败');
+}
+
 export async function saveDocument(
   id: string,
-  options: { force?: boolean; saveAs?: boolean } = {},
+  options: { force?: boolean; saveAs?: boolean; reason?: HistoryReason } = {},
 ): Promise<'saved' | 'conflict' | 'cancelled'> {
   const store = useDocumentsStore.getState();
   const session = store.get(id);
@@ -316,6 +363,12 @@ export async function saveDocument(
       if (session.path) await ipc.unwatchPath(session.path).catch(() => undefined);
     }
     useSettingsStore.getState().recordRecentFile(path);
+    if (useSettingsStore.getState().historyEnabled) {
+      void createHistorySnapshot(path, rawText, options.reason ?? 'save');
+    }
+    if (useGitStore.getState().isRepo) {
+      scheduleGitRefresh();
+    }
     return 'saved';
   } catch (error) {
     notify('保存失败：' + errMessage(error), 'error');
@@ -377,7 +430,7 @@ export function startAutoSave(): () => void {
     saving.add(id);
     const before = session.version;
     try {
-      await saveDocument(id);
+      await saveDocument(id, { reason: 'auto' });
     } finally {
       saving.delete(id);
       const after = useDocumentsStore.getState().get(id);
@@ -486,6 +539,9 @@ export async function handleFsChange(event: FsChangeEvent): Promise<void> {
   const workspace = useWorkspaceStore.getState();
   if (workspace.root && isUnder(path, workspace.root)) {
     void refreshTree();
+    if (useGitStore.getState().isRepo) {
+      scheduleGitRefresh();
+    }
   }
   const session = useDocumentsStore.getState().byPath(path, samePath);
   if (!session) return;
@@ -554,8 +610,9 @@ export async function openFolder(
     if (!options.silent) notify('无法打开文件夹：' + errMessage(error), 'error');
     return false;
   }
-  // 本地知识库索引是增强能力：建立失败只会提示，不影响已经打开的文件夹
+  // 本地知识库索引与 Git 仓库检测是增强能力：失败不会影响已打开的文件夹
   void indexWorkspace(root);
+  void useGitStore.getState().refresh(root);
   return true;
 }
 

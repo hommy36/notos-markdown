@@ -8,6 +8,8 @@ import { ToastHost } from '../components/common/Toast';
 import { QuickOpen } from '../components/workspace/QuickOpen';
 import { TemplatePickerModal } from '../components/workspace/TemplatePickerModal';
 import { AssetsModal } from '../components/workspace/AssetsModal';
+import { HistoryModal } from '../components/workspace/HistoryModal';
+import { GitModal } from '../components/workspace/GitModal';
 import { useUiStore } from '../stores/uiStore';
 import { usePanesStore, hasAiPane } from '../stores/panesStore';
 import { useNarrowWindow } from '../utils/viewport';
@@ -57,6 +59,8 @@ export function AppShell() {
       <QuickOpen />
       <TemplatePickerModal />
       <AssetsModal />
+      <HistoryModal />
+      <GitModal />
       <ShortcutsModal />
       {graphOpen ? (
         <Suspense fallback={null}>

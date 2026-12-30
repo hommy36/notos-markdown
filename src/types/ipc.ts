@@ -104,6 +104,46 @@ export interface CustomThemeMeta {
   path: string;
 }
 
+/* ---------- 本地历史快照（C1） ---------- */
+
+export type HistoryReason = 'save' | 'auto' | 'restore';
+
+export interface HistoryEntry {
+  id: string;
+  timestamp_ms: number;
+  size: number;
+  sha256: string;
+  reason: HistoryReason;
+}
+
+/* ---------- 轻量 Git 集成（C2） ---------- */
+
+export interface GitRepoInfo {
+  is_repo: boolean;
+  git_available: boolean;
+  repo_root: string | null;
+  branch: string | null;
+  ahead: number;
+  behind: number;
+}
+
+export type GitStatusCode = 'M' | 'A' | 'D' | 'R' | 'U';
+
+export interface GitFileStatus {
+  rel_path: string;
+  abs_path: string;
+  code: GitStatusCode;
+  staged: boolean;
+  unstaged: boolean;
+}
+
+export interface GitCommandOutput {
+  ok: boolean;
+  summary: string;
+  stdout: string;
+  stderr: string;
+}
+
 export type FsChangeKind = 'create' | 'modify' | 'remove';
 
 export interface FsChangeEvent {
